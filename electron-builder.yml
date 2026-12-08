@@ -3,6 +3,8 @@ productName: Synapto Terminal
 directories:
   buildResources: assets
   output: dist
+asarUnpack:
+  - node_modules/node-pty/**
 files:
   - out/**
   - package.json

@@ -248,3 +248,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 ::-webkit-scrollbar-thumb { background: #ffffff1a; border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: #ffffff33; }
 ::-webkit-scrollbar-corner { background: transparent; }
+/* terminal local */
+.newlocal { position: relative; display: flex; align-items: center; margin: 0 4px 4px 6px; }
+.newlocal button { background: none; border: none; color: var(--muted); padding: 5px 6px; display: inline-flex; border-radius: 6px; }
+.newlocal button:hover { color: var(--fg); background: var(--bg3); }
+.newlocal .dd { padding: 5px 3px; }
+.menu { position: absolute; top: 30px; left: 0; z-index: 20; background: #1f2131; border: 1px solid #2c2f45; border-radius: 8px; padding: 4px; min-width: 220px; box-shadow: 0 10px 30px #0008; }
+.menu div { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.menu div:hover { background: #2e3150; }

@@ -9,7 +9,7 @@ import ConnectionList from './components/ConnectionList'
 import SettingsForm from './components/SettingsForm'
 import { Settings } from './settings'
 import logo from './assets/logo.png'
-import { IconGear, IconPlus, IconEdit, IconTrash, IconSearch, IconFolder, IconFolderPlus, ProtoIcon } from './components/Icons'
+import { IconGear, IconPlus, IconEdit, IconTrash, IconSearch, IconFolder, IconFolderPlus, ProtoIcon, IconChevronDown } from './components/Icons'
 
 export default function App() {
   const [profiles, setProfiles] = useState<Profile[]>([])
@@ -17,6 +17,8 @@ export default function App() {
   const [active, setActive] = useState<string>('')
   const [form, setForm] = useState<{ p?: Profile; group?: string } | null>(null)
   const [newGroup, setNewGroup] = useState(0)
+  const [shells, setShells] = useState<{ id: string; name: string }[]>([])
+  const [shellMenu, setShellMenu] = useState(false)
   const [settings, setSettings] = useState(false)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
@@ -43,6 +45,7 @@ export default function App() {
   useEffect(() => {
     window.api.profiles.list().then(setProfiles)
     window.api.settings.get().then(setCfg)
+    window.api.shell.list().then(setShells)
     return window.api.term.onClose((sid) => dropTabs((x) => x.sessionId === sid))
   }, [])
 
@@ -73,6 +76,16 @@ export default function App() {
     setBusy('')
   }
 
+  const openLocal = async (shellId?: string): Promise<void> => {
+    setShellMenu(false)
+    try {
+      const r = await window.api.shell.open(shellId, 100, 30)
+      addTab({ kind: 'terminal', title: r.name, sessionId: r.id, profileId: '', profileName: 'Local', protocol: 'local' })
+    } catch (e) {
+      setError('Não foi possível abrir o terminal local: ' + cleanErr(e))
+    }
+  }
+
   const openFiles = (t: Tab): void => {
     const ex = tabs.find((x) => x.kind === 'files' && x.sessionId === t.sessionId)
     if (ex) return setActive(ex.id)
@@ -80,7 +93,7 @@ export default function App() {
   }
 
   const closeTab = (t: Tab): void => {
-    if (cfg?.confirmClose && t.kind !== 'files' && !confirm(`Fechar a conexão "${t.title}"?`)) return
+    if (cfg?.confirmClose && t.kind !== 'files' && t.protocol !== 'local' && !confirm(`Fechar a conexão "${t.title}"?`)) return
     if (t.kind === 'terminal') {
       window.api.term.close(t.sessionId)
       dropTabs((y) => y.sessionId === t.sessionId)
@@ -105,6 +118,7 @@ export default function App() {
   keyRef.current = (e: KeyboardEvent) => {
     const mod = e.metaKey || (window.api.platform !== 'darwin' && e.ctrlKey && e.shiftKey)
     if (mod && e.key === ',') { e.preventDefault(); setSettings(true) }
+    else if (mod && e.key.toLowerCase() === 't') { e.preventDefault(); openLocal() }
     else if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); cfg && changeCfg({ fontSize: Math.min(32, cfg.fontSize + 1) }) }
     else if (mod && e.key === '-') { e.preventDefault(); cfg && changeCfg({ fontSize: Math.max(8, cfg.fontSize - 1) }) }
     else if (mod && e.key === '0') { e.preventDefault(); changeCfg({ fontSize: 13 }) }
@@ -166,6 +180,15 @@ export default function App() {
               <button onClick={(e) => { e.stopPropagation(); closeTab(t) }}>✕</button>
             </div>
           ))}
+          <div className="newlocal">
+            <button title="Novo terminal local (⌘T)" onClick={() => openLocal()}><ProtoIcon p="local" size={14} /></button>
+            {shells.length > 1 && <button className="dd" title="Escolher shell" onClick={() => setShellMenu(!shellMenu)}><IconChevronDown /></button>}
+            {shellMenu && (
+              <div className="menu" onMouseLeave={() => setShellMenu(false)}>
+                {shells.map((sh) => <div key={sh.id} onClick={() => openLocal(sh.id)}>{sh.name}</div>)}
+              </div>
+            )}
+          </div>
           {activeTab?.kind === 'terminal' && activeTab.protocol === 'ssh' && (
             <button className="tool" onClick={() => openFiles(activeTab)}><IconFolder /> Arquivos (SFTP/SCP)</button>
           )}
@@ -179,6 +202,7 @@ export default function App() {
               <div className="pills">{['SSH', 'SFTP', 'SCP', 'FTP/FTPS', 'Telnet', 'VNC', 'RDP'].map((x) => <span key={x}>{x}</span>)}</div>
               <div className="quick">
                 <button className="primary" onClick={() => setForm({})}><IconPlus /> Nova conexão</button>
+                <button onClick={() => openLocal()}><ProtoIcon p="local" /> Terminal local</button>
                 <button onClick={() => setSettings(true)}><IconGear /> Configurações</button>
               </div>
               {profiles.length > 0 && (
@@ -193,7 +217,7 @@ export default function App() {
                   ))}
                 </div>
               )}
-              <div className="muted small tips"><kbd>⌘,</kbd> configurações · <kbd>⌘1…9</kbd> trocar de aba · <kbd>⌘+</kbd> <kbd>⌘−</kbd> fonte</div>
+              <div className="muted small tips"><kbd>⌘T</kbd> terminal local · <kbd>⌘,</kbd> configurações · <kbd>⌘1…9</kbd> trocar de aba · <kbd>⌘+</kbd> <kbd>⌘−</kbd> fonte</div>
             </div>
           )}
           {tabs.map((t) => (

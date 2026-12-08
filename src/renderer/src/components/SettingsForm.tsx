@@ -37,6 +37,8 @@ export default function SettingsForm({
   const [customFont, setCustomFont] = useState(fonts.includes(s.fontFamily) ? '' : s.fontFamily)
   const [hosts, setHosts] = useState<{ host: string; fingerprint: string }[]>([])
   const [msg, setMsg] = useState('')
+  const [shells, setShells] = useState<{ id: string; name: string; path: string }[]>([])
+  useEffect(() => { window.api.shell.list().then(setShells) }, [])
 
   useEffect(() => {
     if (sec === 'hosts') window.api.hosts.list().then(setHosts)
@@ -148,6 +150,13 @@ export default function SettingsForm({
 
           {sec === 'terminal' && (
             <>
+              <h4>Terminal local</h4>
+              <Row label="Shell padrão" hint="Usado no botão de terminal local e no atalho ⌘T">
+                <select value={s.localShell} onChange={(e) => onChange({ localShell: e.target.value })}>
+                  <option value="">Padrão do sistema{shells[0] ? ` (${shells[0].name.replace(/ \(.*\)$/, '')})` : ''}</option>
+                  {shells.map((x) => <option key={x.id} value={x.id}>{x.name} — {x.path}</option>)}
+                </select>
+              </Row>
               <h4>Comportamento</h4>
               <Row label="Linhas de histórico" hint="Quantas linhas ficam guardadas para rolar para cima">{num('scrollback', 500, 200000, 500)}</Row>
               <Row label="Copiar ao selecionar">{chk('copyOnSelect')}</Row>
@@ -156,6 +165,7 @@ export default function SettingsForm({
               <Row label="Confirmar ao fechar aba conectada">{chk('confirmClose')}</Row>
               <h4>Atalhos</h4>
               <div className="muted small keys">
+                <div><kbd>⌘ T</kbd> Novo terminal local</div>
                 <div><kbd>⌘ ,</kbd> Configurações</div>
                 <div><kbd>⌘ +</kbd> / <kbd>⌘ −</kbd> / <kbd>⌘ 0</kbd> Aumentar, diminuir, restaurar fonte</div>
                 <div><kbd>⌘ W</kbd> Fechar aba · <kbd>⌘ 1…9</kbd> Ir para aba · <kbd>⌃ Tab</kbd> Próxima aba</div>

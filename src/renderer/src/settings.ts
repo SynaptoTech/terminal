@@ -21,6 +21,7 @@ export interface Settings {
   termType: string
   showHidden: boolean
   confirmDelete: boolean
+  localShell: string
   guacdHost: string
   guacdPort: number
 }

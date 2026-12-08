@@ -43,7 +43,7 @@ export interface Tab {
   sessionId: string
   profileId: string
   profileName: string
-  protocol: Protocol
+  protocol: Protocol | 'local'
 }
 
 export const cleanErr = (e: unknown): string =>

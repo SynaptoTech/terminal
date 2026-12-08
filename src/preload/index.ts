@@ -41,6 +41,11 @@ const api = {
     onData: (fn: (id: string, d: string) => void) => on('term:data', fn),
     onClose: (fn: (id: string) => void) => on('term:close', fn)
   },
+  shell: {
+    list: (): Promise<{ id: string; name: string; path: string }[]> => inv('local:shells'),
+    open: (shellId: string | undefined, cols: number, rows: number): Promise<{ id: string; name: string }> =>
+      inv('local:open', shellId, cols, rows)
+  },
   ftp: {
     connect: (profileId: string): Promise<string> => inv('ftp:connect', profileId),
     close: (id: string) => inv('fs:close', id)

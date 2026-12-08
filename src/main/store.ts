@@ -56,6 +56,7 @@ export interface Settings {
   // arquivos
   showHidden: boolean
   confirmDelete: boolean
+  localShell: string
   // desktop remoto
   guacdHost: string
   guacdPort: number
@@ -82,6 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   termType: 'xterm-256color',
   showHidden: true,
   confirmDelete: true,
+  localShell: '',
   guacdHost: '127.0.0.1',
   guacdPort: 4822
 }

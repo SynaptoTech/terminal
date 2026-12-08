@@ -6,6 +6,7 @@ import { join } from 'path'
 import * as store from './store'
 import * as ssh from './ssh'
 import * as telnet from './telnet'
+import * as local from './local'
 import * as ftp from './ftp'
 import * as vnc from './vnc'
 import * as rdp from './rdp'
@@ -110,6 +111,10 @@ function register(): void {
     const p = await need(profileId)
     return p.protocol === 'telnet' ? telnet.connect(p, e.sender, cols, rows) : ssh.connect(p, e.sender, cols, rows)
   })
+  h('local:shells', () => local.listShells())
+  h('local:open', async (e, shellId: string | undefined, cols: number, rows: number) =>
+    local.connect(shellId || (await store.getSettings()).localShell || undefined, e.sender, cols, rows)
+  )
   ipcMain.on('term:write', (_e, id: string, d: string) => term.write(id, d))
   ipcMain.on('term:resize', (_e, id: string, c: number, r: number) => term.resize(id, c, r))
   h('term:close', (_e, id) => term.close(id))

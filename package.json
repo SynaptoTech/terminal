@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "dist": "electron-vite build && electron-builder",
     "dist:dir": "electron-vite build && electron-builder --dir",
-    "test:e2e": "esbuild test/e2e.ts --bundle --platform=node --format=cjs --outfile=test/out/e2e.js --external:electron --external:ssh2 --external:basic-ftp --external:ws --external:guacamole-lite && electron test/out/e2e.js"
+    "test:e2e": "esbuild test/e2e.ts --bundle --platform=node --format=cjs --outfile=test/out/e2e.js --external:electron --external:ssh2 --external:basic-ftp --external:ws --external:guacamole-lite && electron test/out/e2e.js",
+    "postinstall": "node scripts/fix-pty.cjs"
   },
   "dependencies": {
     "@novnc/novnc": "^1.7.0",
@@ -22,6 +23,7 @@
     "basic-ftp": "^6.2.6",
     "guacamole-common-js": "^1.6.0",
     "guacamole-lite": "^1.2.0",
+    "node-pty": "^1.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ssh2": "^1.17.0",

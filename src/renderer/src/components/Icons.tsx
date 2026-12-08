@@ -13,6 +13,7 @@ export const IconFolderPlus = () => <svg {...P} width={15} height={15}><path d="
 
 const L = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const PROTO: Record<string, React.ReactElement> = {
+  local: <><rect x="2" y="4" width="20" height="14" rx="2" /><path d="m6 9 3 2.5L6 14M11 14h5M8 21h8" /></>,
   ssh: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 10 3 2-3 2M12 15h4" /></>,
   telnet: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 9h10M7 13h6" /></>,
   ftp: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
@@ -29,3 +30,4 @@ export const IconShield = () => <svg {...L}><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4
 export const IconEye = ({ off }: { off?: boolean }) => (
   <svg {...L}>{off ? <><path d="M3 3l18 18" /><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3.2 3.7M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a8.8 8.8 0 0 0 4.4-1.2" /></> : <><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.5" /></>}</svg>
 )
+export const IconChevronDown = () => <svg {...L} width={12} height={12}><path d="m6 9 6 6 6-6" /></svg>

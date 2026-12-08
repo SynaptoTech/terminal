@@ -30,6 +30,7 @@ Administrar servidores normalmente exige um app para SSH, outro para SFTP, outro
 
 | | |
 |---|---|
+| 💻 **Terminal local** | O shell do seu computador em uma aba: zsh/bash no macOS e Linux, PowerShell ou cmd no Windows. |
 | 🔐 **SSH completo** | Senha, chave privada (com passphrase) ou ssh-agent. Verificação de host key, keepalive e túneis. |
 | 📂 **Arquivos em dois painéis** | Seu computador à esquerda, o servidor à direita. Arraste e solte, via **SFTP** ou **SCP**, na mesma sessão SSH. |
 | 🖥 **Área de trabalho remota** | **RDP** (Windows) e **VNC** (macOS/Linux) dentro do app, com Ctrl+Alt+Del e área de transferência. |
@@ -39,10 +40,11 @@ Administrar servidores normalmente exige um app para SSH, outro para SFTP, outro
 
 ## ✨ Recursos
 
-### Terminal SSH e Telnet
+### Terminal local, SSH e Telnet
 
 <img src="docs/terminal.png" width="900" alt="Terminal SSH" />
 
+- **Terminal local** (<kbd>⌘</kbd> <kbd>T</kbd>): shell padrão do sistema — zsh/bash no macOS e Linux, PowerShell, PowerShell 7, cmd, Git Bash ou WSL no Windows — com escolha do shell padrão nas Configurações
 - Abas com terminal completo (xterm.js, 256 cores, links clicáveis, redimensionamento)
 - Autenticação por **senha**, **chave privada** (ed25519, RSA, ECDSA — com passphrase) ou **ssh-agent**; detecta as chaves do `~/.ssh` automaticamente
 - **Host key TOFU**: grava a impressão digital na primeira conexão e bloqueia se ela mudar (proteção contra MITM)
@@ -150,10 +152,10 @@ O Windows SmartScreen pode avisar por o app não ser assinado: clique em **Mais 
 <details>
 <summary><b>🐧 Linux</b></summary>
 
-Testado em Ubuntu/Debian. Para gerar o `.deb` é preciso `fakeroot` e `dpkg`:
+Testado em Ubuntu/Debian. Para gerar o `.deb` é preciso `fakeroot` e `dpkg`; o terminal local (node-pty) é compilado na instalação e precisa de `build-essential` e `python3`:
 
 ```sh
-sudo apt install -y fakeroot dpkg build-essential
+sudo apt install -y fakeroot dpkg build-essential python3
 npm run dist -- --linux AppImage deb --x64
 ```
 
@@ -178,6 +180,7 @@ git push --follow-tags
 
 | Atalho | Ação |
 |---|---|
+| <kbd>⌘</kbd> <kbd>T</kbd> | Novo terminal local |
 | <kbd>⌘</kbd> <kbd>,</kbd> | Configurações |
 | <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>0</kbd> | Aumentar / diminuir / restaurar fonte |
 | <kbd>⌘</kbd> <kbd>W</kbd> | Fechar aba |
@@ -215,7 +218,6 @@ Os dois usam a mesma conexão SSH. O SFTP é o padrão e mais completo; o SCP é
 
 ## 🗺 Roadmap
 
-- [ ] Terminal local (shell da própria máquina)
 - [ ] Painéis divididos (split) no terminal
 - [ ] Importar `~/.ssh/config` e perfis do Tabby / PuTTY
 - [ ] Jump host (ProxyJump) e túneis remotos/dinâmicos (SOCKS)
@@ -237,11 +239,11 @@ npm install
 npm run dev
 ```
 
-**Stack:** Electron · React · TypeScript · Vite · [xterm.js](https://xtermjs.org/) · [ssh2](https://github.com/mscdex/ssh2) · [basic-ftp](https://github.com/patrickjuchli/basic-ftp) · [noVNC](https://novnc.com/) · [Apache Guacamole](https://guacamole.apache.org/)
+**Stack:** Electron · React · TypeScript · Vite · [xterm.js](https://xtermjs.org/) · [node-pty](https://github.com/microsoft/node-pty) · [ssh2](https://github.com/mscdex/ssh2) · [basic-ftp](https://github.com/patrickjuchli/basic-ftp) · [noVNC](https://novnc.com/) · [Apache Guacamole](https://guacamole.apache.org/)
 
 ```
 src/
-├── main/        processo principal: SSH, SCP, FTP, Telnet, pontes VNC/RDP, armazenamento
+├── main/        processo principal: terminal local, SSH, SCP, FTP, Telnet, pontes VNC/RDP, armazenamento
 ├── preload/     ponte segura entre interface e sistema
 └── renderer/    interface React: terminal, arquivos, VNC, RDP, configurações
 ```
