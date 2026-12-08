@@ -14,6 +14,8 @@ win:
   icon: build/icon.png
   target: [nsis, zip]
 linux:
+  maintainer: Synapto <https://github.com/SynaptoTech/terminal>
+  executableName: synapto-terminal
   icon: build/icon.png
   target: [AppImage, deb]
   category: Development
