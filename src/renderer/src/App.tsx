@@ -207,7 +207,7 @@ export default function App() {
       </aside>
       <main className="main">
         <div className={'tabbar' + (collapsed && window.api.platform === 'darwin' ? ' mac' : '')}>
-          {collapsed && <button className="sbtoggle open" title="Mostrar conexões (passe o mouse na borda esquerda ou ⌘B para fixar)" onMouseEnter={showPeek} onClick={showPeek}><IconSidebar /></button>}
+          {collapsed && <button className="sbtoggle open" title="Fixar barra lateral (⌘B) — ou passe o mouse para ver" onMouseEnter={showPeek} onClick={toggleSidebar}><IconSidebar /></button>}
           {tabs.map((t) => (
             <div key={t.id} className={'tab' + (t.id === active ? ' active' : '')} onClick={() => setActive(t.id)}>
               <span>{t.kind === 'files' ? <ProtoIcon p="ftp" size={13} /> : <ProtoIcon p={t.protocol} size={13} />} {t.title}</span>

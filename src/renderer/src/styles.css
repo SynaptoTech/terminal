@@ -268,3 +268,5 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 .sbtoggle.pinned { color: #a99cff; }
 .tabbar.mac { padding-left: 78px; }
 .tabbar .sbtoggle.open { align-self: center; margin: 0 6px 0 4px; }
+/* com a barra flutuando, a faixa de arrastar da janela ficaria por baixo e engoliria os cliques */
+.app.collapsed.peek .tabbar { -webkit-app-region: no-drag; }
