@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - name: Build (macOS: Apple Silicon + Intel)
+      - name: 'Build (macOS - Apple Silicon + Intel)'
         if: runner.os == 'macOS'
         run: npm run dist -- --mac dmg zip --arm64 --x64 --publish never
         env:
