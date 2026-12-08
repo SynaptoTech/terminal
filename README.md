@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="build/icon.png" width="120" alt="Synapto Terminal" />
+<img src="assets/icon.png" width="120" alt="Synapto Terminal" />
 
 # Synapto Terminal
 
@@ -8,13 +8,13 @@
 Terminal SSH, transferência de arquivos e área de trabalho remota — lado a lado, com a mesma conexão.
 
 [![Release](https://img.shields.io/github/v/release/SynaptoTech/terminal?label=vers%C3%A3o&color=5b4cf0)](https://github.com/SynaptoTech/terminal/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/SynaptoTech/terminal/release.yml?label=build)](https://github.com/SynaptoTech/terminal/actions)
+[![CI](https://img.shields.io/github/actions/workflow/status/SynaptoTech/terminal/release.yml?branch=main&label=CI)](https://github.com/SynaptoTech/terminal/actions)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e)](LICENSE)
 ![macOS](https://img.shields.io/badge/macOS-000?logo=apple&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
 
-**[⬇ Baixar](https://github.com/SynaptoTech/terminal/releases/latest)** · [Recursos](#-recursos) · [Instalação](#-instala%C3%A7%C3%A3o) · [Compilar](#-compilar-a-partir-do-c%C3%B3digo) · [Atalhos](#%EF%B8%8F-atalhos) · [Perguntas frequentes](#-perguntas-frequentes) · [Contribuir](#-contribuir)
+**[🛠 Compilar](#-compilar-a-partir-do-c%C3%B3digo)** · [Recursos](#-recursos) · [Instalação](#-instala%C3%A7%C3%A3o) · [Atalhos](#%EF%B8%8F-atalhos) · [Perguntas frequentes](#-perguntas-frequentes) · [Contribuir](#-contribuir)
 
 <br />
 
@@ -89,16 +89,9 @@ Administrar servidores normalmente exige um app para SSH, outro para SFTP, outro
 
 ## 📦 Instalação
 
-Baixe a última versão em **[Releases](https://github.com/SynaptoTech/terminal/releases/latest)**:
+O Synapto Terminal é distribuído como **código-fonte**: você gera o app para o seu sistema em poucos minutos — veja [Compilar a partir do código](#-compilar-a-partir-do-c%C3%B3digo) (macOS, Windows e Linux).
 
-| Sistema | Arquivo |
-|---|---|
-| macOS (Apple Silicon e Intel) | `.dmg` |
-| Windows 10/11 | `.exe` (instalador) ou `.zip` (portátil) |
-| Linux | `.AppImage` ou `.deb` |
-
-> **macOS:** o app ainda não é assinado pela Apple. Na primeira vez, clique com o botão direito no app → **Abrir** → **Abrir**.
-> Se aparecer "o app está danificado", rode: `xattr -cr "/Applications/Synapto Terminal.app"`
+> **macOS:** como o app é compilado localmente e não é assinado pela Apple, se aparecer "o app está danificado", rode: `xattr -cr "/Applications/Synapto Terminal.app"`
 
 ### RDP (opcional)
 
@@ -172,16 +165,14 @@ sudo apt install ./dist/synapto-terminal_*_amd64.deb                            
 ```
 </details>
 
-### Compilação automática (GitHub Actions)
+### Integração contínua
 
-Todo push na `main` compila os três sistemas (os pacotes ficam em **Actions → execução → Artifacts**). Ao criar uma tag `v*`, os instaladores são publicados em **Releases**:
+Todo push e pull request é verificado no GitHub Actions (checagem de tipos e compilação no macOS, Windows e Linux). As tags `v*` publicam uma Release com o código-fonte:
 
 ```sh
 npm version patch      # ou minor / major
 git push --follow-tags
 ```
-
-> Se o build do macOS falhar com *"The job was not acquired by Runner"*, é falta de máquina no GitHub: use **Re-run failed jobs**, ou compile no Mac como acima e anexe os arquivos à Release.
 
 ## ⌨️ Atalhos
 
@@ -231,7 +222,7 @@ Os dois usam a mesma conexão SSH. O SFTP é o padrão e mais completo; o SCP é
 - [ ] Porta serial
 - [ ] Snippets de comandos
 - [ ] Sincronização de conexões entre dispositivos
-- [ ] Assinatura e notarização para macOS e Windows
+- [ ] Instaladores prontos (assinados) para macOS, Windows e Linux
 
 Tem uma ideia? [Abra uma issue](https://github.com/SynaptoTech/terminal/issues/new).
 

@@ -20,7 +20,7 @@ function createWindow(): void {
     minWidth: 800,
     minHeight: 500,
     backgroundColor: '#1a1b26',
-    icon: join(__dirname, '../../build/icon.png'),
+    icon: join(__dirname, '../../assets/icon.png'),
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -152,7 +152,7 @@ function register(): void {
 app.whenReady().then(() => {
   // em modo dev o Dock mostraria o ícone do Electron
   if (process.platform === 'darwin' && !app.isPackaged)
-    app.dock?.setIcon(nativeImage.createFromPath(join(__dirname, '../../build/icon.png')))
+    app.dock?.setIcon(nativeImage.createFromPath(join(__dirname, '../../assets/icon.png')))
   register()
   createWindow()
   app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())

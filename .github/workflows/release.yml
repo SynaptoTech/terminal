@@ -1,4 +1,4 @@
-name: Build & Release
+name: CI & Release
 
 on:
   push:
@@ -11,13 +11,14 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  # verifica se o código compila nos 3 sistemas (não gera instaladores)
+  check:
     strategy:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,41 +27,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - name: 'Build (macOS - Apple Silicon + Intel)'
-        if: runner.os == 'macOS'
-        run: npm run dist -- --mac dmg zip --arm64 --x64 --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Build
-        if: runner.os != 'macOS'
-        run: npm run dist -- --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: synapto-terminal-${{ runner.os }}
-          path: |
-            dist/*.dmg
-            dist/*.zip
-            dist/*.exe
-            dist/*.AppImage
-            dist/*.deb
-          if-no-files-found: error
+      - run: npm run build
 
+  # nas tags v*, publica a Release apenas com o código-fonte
   release:
-    # publica mesmo se algum sistema falhar (ex.: falta de máquina macOS no GitHub)
-    if: always() && startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/*
           body_path: RELEASE_NOTES.md
           generate_release_notes: true
-          fail_on_unmatched_files: false

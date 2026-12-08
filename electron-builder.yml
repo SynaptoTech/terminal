@@ -1,22 +1,22 @@
 appId: com.synapto.terminal
 productName: Synapto Terminal
 directories:
-  buildResources: build
+  buildResources: assets
   output: dist
 files:
   - out/**
   - package.json
 mac:
-  icon: build/icon.icns
+  icon: assets/icon.icns
   target: [dmg, zip]
   category: public.app-category.developer-tools
 win:
-  icon: build/icon.png
+  icon: assets/icon.png
   target: [nsis, zip]
 linux:
   maintainer: Synapto <https://github.com/SynaptoTech/terminal>
   executableName: synapto-terminal
-  icon: build/icon.png
+  icon: assets/icon.png
   target: [AppImage, deb]
   category: Development
 publish: null

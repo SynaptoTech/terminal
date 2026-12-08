@@ -43,4 +43,4 @@ npm version patch   # ou minor / major
 git push --follow-tags
 ```
 
-O GitHub Actions compila para macOS, Windows e Linux e publica a Release.
+O GitHub Actions verifica a compilação nos 3 sistemas e publica a Release com o código-fonte.
