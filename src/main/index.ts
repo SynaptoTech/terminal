@@ -154,6 +154,10 @@ function register(): void {
   h('rdp:startGuacd', () => rdp.startGuacdDocker())
 }
 
+// Mantém a pasta de dados fixa, mesmo que o bundle se chame "Terminal" no macOS
+app.setName("Synapto Terminal")
+app.setPath("userData", join(app.getPath("appData"), "Synapto Terminal"))
+
 app.whenReady().then(() => {
   // em modo dev o Dock mostraria o ícone do Electron
   if (process.platform === 'darwin' && !app.isPackaged)
