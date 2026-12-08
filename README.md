@@ -14,7 +14,7 @@ Terminal SSH, transferência de arquivos e área de trabalho remota — lado a l
 ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
 
-**[⬇ Baixar](https://github.com/SynaptoTech/terminal/releases/latest)** · [Recursos](#-recursos) · [Instalação](#-instala%C3%A7%C3%A3o) · [Atalhos](#%EF%B8%8F-atalhos) · [Perguntas frequentes](#-perguntas-frequentes) · [Contribuir](#-contribuir)
+**[⬇ Baixar](https://github.com/SynaptoTech/terminal/releases/latest)** · [Recursos](#-recursos) · [Instalação](#-instala%C3%A7%C3%A3o) · [Compilar](#-compilar-a-partir-do-c%C3%B3digo) · [Atalhos](#%EF%B8%8F-atalhos) · [Perguntas frequentes](#-perguntas-frequentes) · [Contribuir](#-contribuir)
 
 <br />
 
@@ -109,6 +109,79 @@ docker run -d --name synapto-guacd --restart unless-stopped -p 127.0.0.1:4822:48
 ```
 
 Já tem um guacd em outro servidor? Informe o endereço em **Configurações → Desktop remoto**.
+
+## 🛠 Compilar a partir do código
+
+Prefere gerar o instalador você mesmo? Cada sistema compila o próprio pacote.
+
+**Requisitos (todos os sistemas):** [Node.js 22+](https://nodejs.org/) e [Git](https://git-scm.com/).
+
+```sh
+git clone https://github.com/SynaptoTech/terminal.git
+cd terminal
+npm install
+```
+
+> Se o `npm install` não baixar o Electron (npm 11 bloqueia scripts de instalação), rode `node node_modules/electron/install.js`.
+
+<details open>
+<summary><b>🍎 macOS</b></summary>
+
+Requer as ferramentas de linha de comando do Xcode: `xcode-select --install`.
+
+```sh
+# Apple Silicon (M1/M2/M3/M4) e Intel
+CSC_IDENTITY_AUTO_DISCOVERY=false npm run dist -- --mac dmg zip --arm64 --x64
+```
+
+Saída em `dist/`: `Synapto Terminal-<versão>-arm64.dmg` (Apple Silicon) e `Synapto Terminal-<versão>.dmg` (Intel).
+Abra o `.dmg` e arraste o app para **Aplicativos**.
+
+Para só testar sem gerar instalador: `npm run dist:dir` → `dist/mac-arm64/Synapto Terminal.app`.
+</details>
+
+<details>
+<summary><b>🪟 Windows</b></summary>
+
+Compile no próprio Windows 10/11 (PowerShell). Se o `npm install` reclamar de compilação nativa, instale as [Build Tools do Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/) com "Desenvolvimento para desktop com C++" — é opcional, o app funciona sem.
+
+```powershell
+$env:CSC_IDENTITY_AUTO_DISCOVERY="false"
+npm run dist -- --win nsis zip --x64
+```
+
+Saída em `dist\`: `Synapto Terminal Setup <versão>.exe` (instalador) e `Synapto Terminal-<versão>-win.zip` (portátil).
+O Windows SmartScreen pode avisar por o app não ser assinado: clique em **Mais informações → Executar assim mesmo**.
+</details>
+
+<details>
+<summary><b>🐧 Linux</b></summary>
+
+Testado em Ubuntu/Debian. Para gerar o `.deb` é preciso `fakeroot` e `dpkg`:
+
+```sh
+sudo apt install -y fakeroot dpkg build-essential
+npm run dist -- --linux AppImage deb --x64
+```
+
+Saída em `dist/`: `Synapto Terminal-<versão>.AppImage` e `synapto-terminal_<versão>_amd64.deb`.
+
+```sh
+chmod +x "dist/Synapto Terminal-"*.AppImage && "./dist/Synapto Terminal-"*.AppImage   # executar direto
+sudo apt install ./dist/synapto-terminal_*_amd64.deb                                  # ou instalar
+```
+</details>
+
+### Compilação automática (GitHub Actions)
+
+Todo push na `main` compila os três sistemas (os pacotes ficam em **Actions → execução → Artifacts**). Ao criar uma tag `v*`, os instaladores são publicados em **Releases**:
+
+```sh
+npm version patch      # ou minor / major
+git push --follow-tags
+```
+
+> Se o build do macOS falhar com *"The job was not acquired by Runner"*, é falta de máquina no GitHub: use **Re-run failed jobs**, ou compile no Mac como acima e anexe os arquivos à Release.
 
 ## ⌨️ Atalhos
 

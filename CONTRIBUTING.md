@@ -13,6 +13,10 @@ npm run dist       # gera o instalador do seu sistema em dist/
 
 > Se o Electron não baixar no `npm install`, rode `node node_modules/electron/install.js`.
 
+## Gerar instaladores
+
+Veja [Compilar a partir do código](README.md#-compilar-a-partir-do-código) para macOS, Windows e Linux.
+
 ## Testes ponta a ponta
 
 `npm run test:e2e` conecta em servidores reais de SSH, FTP, Telnet, VNC e RDP. Suba-os com Docker:
