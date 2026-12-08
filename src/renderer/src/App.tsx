@@ -9,7 +9,7 @@ import ConnectionList from './components/ConnectionList'
 import SettingsForm from './components/SettingsForm'
 import { Settings } from './settings'
 import logo from './assets/logo.png'
-import { IconGear, IconPlus, IconEdit, IconTrash, IconSearch, IconFolder, IconFolderPlus, ProtoIcon, IconChevronDown } from './components/Icons'
+import { IconGear, IconPlus, IconEdit, IconTrash, IconSearch, IconFolder, IconFolderPlus, ProtoIcon, IconChevronDown, IconSidebar, IconPin } from './components/Icons'
 
 export default function App() {
   const [profiles, setProfiles] = useState<Profile[]>([])
@@ -19,7 +19,37 @@ export default function App() {
   const [newGroup, setNewGroup] = useState(0)
   const [shells, setShells] = useState<{ id: string; name: string }[]>([])
   const [shellMenu, setShellMenu] = useState(false)
+  // barra lateral fixada ou desafixada (aparece ao encostar o mouse na borda esquerda)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'off')
+  const [peek, setPeek] = useState(false)
+  const peekTimer = useRef<number>(0)
+  const toggleSidebar = (): void => {
+    setPeek(false)
+    setCollapsed((c) => {
+      localStorage.setItem('sidebar', c ? 'on' : 'off')
+      return !c
+    })
+  }
+  const showPeek = (): void => {
+    clearTimeout(peekTimer.current)
+    setPeek(true)
+  }
+  const hidePeek = (): void => {
+    clearTimeout(peekTimer.current)
+    peekTimer.current = window.setTimeout(() => setPeek(false), 250)
+  }
   const [settings, setSettings] = useState(false)
+  useEffect(() => {
+    if (!collapsed || !peek) return
+    const onMove = (e: MouseEvent): void => {
+      const sb = document.querySelector('.sidebar')
+      const right = sb ? sb.getBoundingClientRect().right : 240
+      if (e.clientX > right + 8 && !form && !settings) hidePeek()
+      else clearTimeout(peekTimer.current)
+    }
+    window.addEventListener('mousemove', onMove)
+    return () => window.removeEventListener('mousemove', onMove)
+  }, [collapsed, peek, form, settings])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('')
@@ -118,6 +148,7 @@ export default function App() {
   keyRef.current = (e: KeyboardEvent) => {
     const mod = e.metaKey || (window.api.platform !== 'darwin' && e.ctrlKey && e.shiftKey)
     if (mod && e.key === ',') { e.preventDefault(); setSettings(true) }
+    else if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSidebar() }
     else if (mod && e.key.toLowerCase() === 't') { e.preventDefault(); openLocal() }
     else if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); cfg && changeCfg({ fontSize: Math.min(32, cfg.fontSize + 1) }) }
     else if (mod && e.key === '-') { e.preventDefault(); cfg && changeCfg({ fontSize: Math.max(8, cfg.fontSize - 1) }) }
@@ -138,11 +169,13 @@ export default function App() {
 
 
   return (
-    <div className="app">
-      <aside className="sidebar">
+    <div className={'app' + (collapsed ? ' collapsed' : '') + (collapsed && peek ? ' peek' : '')}>
+      {collapsed && <div className="hotzone" onMouseEnter={showPeek} />}
+      <aside className="sidebar" onMouseEnter={() => collapsed && showPeek()} onMouseLeave={() => collapsed && !form && !settings && hidePeek()}>
         <div className={'drag brand' + (window.api.platform === 'darwin' ? ' mac' : '')}>
           <img src={logo} alt="" />
           <span>Synapto <b>Terminal</b></span>
+          <button className={'sbtoggle' + (collapsed ? '' : ' pinned')} title={collapsed ? 'Fixar barra lateral (⌘B)' : 'Desafixar barra lateral — aparece ao passar o mouse na borda (⌘B)'} onClick={toggleSidebar}><IconPin off={collapsed} /></button>
         </div>
         <div className="side-head">
           <span>Conexões</span>
@@ -173,7 +206,8 @@ export default function App() {
         </div>
       </aside>
       <main className="main">
-        <div className="tabbar">
+        <div className={'tabbar' + (collapsed && window.api.platform === 'darwin' ? ' mac' : '')}>
+          {collapsed && <button className="sbtoggle open" title="Mostrar conexões (passe o mouse na borda esquerda ou ⌘B para fixar)" onMouseEnter={showPeek} onClick={showPeek}><IconSidebar /></button>}
           {tabs.map((t) => (
             <div key={t.id} className={'tab' + (t.id === active ? ' active' : '')} onClick={() => setActive(t.id)}>
               <span>{t.kind === 'files' ? <ProtoIcon p="ftp" size={13} /> : <ProtoIcon p={t.protocol} size={13} />} {t.title}</span>

@@ -165,7 +165,7 @@ export default function SettingsForm({
               <Row label="Confirmar ao fechar aba conectada">{chk('confirmClose')}</Row>
               <h4>Atalhos</h4>
               <div className="muted small keys">
-                <div><kbd>⌘ T</kbd> Novo terminal local</div>
+                <div><kbd>⌘ T</kbd> Novo terminal local · <kbd>⌘ B</kbd> Fixar/desafixar barra lateral</div>
                 <div><kbd>⌘ ,</kbd> Configurações</div>
                 <div><kbd>⌘ +</kbd> / <kbd>⌘ −</kbd> / <kbd>⌘ 0</kbd> Aumentar, diminuir, restaurar fonte</div>
                 <div><kbd>⌘ W</kbd> Fechar aba · <kbd>⌘ 1…9</kbd> Ir para aba · <kbd>⌃ Tab</kbd> Próxima aba</div>

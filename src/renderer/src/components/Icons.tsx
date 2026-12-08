@@ -31,3 +31,11 @@ export const IconEye = ({ off }: { off?: boolean }) => (
   <svg {...L}>{off ? <><path d="M3 3l18 18" /><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3.2 3.7M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a8.8 8.8 0 0 0 4.4-1.2" /></> : <><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.5" /></>}</svg>
 )
 export const IconChevronDown = () => <svg {...L} width={12} height={12}><path d="m6 9 6 6 6-6" /></svg>
+export const IconSidebar = () => <svg {...L}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></svg>
+export const IconPin = ({ off }: { off?: boolean }) => (
+  <svg {...L}>
+    <path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z" />
+    <path d="M12 15v6" />
+    {off && <path d="M4 4l16 16" />}
+  </svg>
+)

@@ -256,3 +256,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 .menu { position: absolute; top: 30px; left: 0; z-index: 20; background: #1f2131; border: 1px solid #2c2f45; border-radius: 8px; padding: 4px; min-width: 220px; box-shadow: 0 10px 30px #0008; }
 .menu div { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .menu div:hover { background: #2e3150; }
+/* barra lateral fixada / desafixada */
+.app { position: relative; }
+.sidebar { transition: transform .18s ease, box-shadow .18s ease; z-index: 30; }
+.app.collapsed .sidebar { position: absolute; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+.app.collapsed.peek .sidebar { transform: none; box-shadow: 12px 0 40px #000a; }
+.hotzone { position: absolute; left: 0; top: 40px; bottom: 0; width: 8px; z-index: 29; }
+.brand .sbtoggle { margin-left: auto; -webkit-app-region: no-drag; }
+.sbtoggle { background: none; border: none; color: var(--muted); padding: 4px; display: inline-flex; border-radius: 6px; }
+.sbtoggle:hover { color: var(--fg); background: var(--bg3); }
+.sbtoggle.pinned { color: #a99cff; }
+.tabbar.mac { padding-left: 78px; }
+.tabbar .sbtoggle.open { align-self: center; margin: 0 6px 0 4px; }

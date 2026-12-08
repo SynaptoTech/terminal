@@ -182,6 +182,7 @@ git push --follow-tags
 |---|---|
 | <kbd>⌘</kbd> <kbd>T</kbd> | Novo terminal local |
 | <kbd>⌘</kbd> <kbd>,</kbd> | Configurações |
+| <kbd>⌘</kbd> <kbd>B</kbd> | Fixar / desafixar a barra lateral (desafixada, aparece ao passar o mouse na borda esquerda) |
 | <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>0</kbd> | Aumentar / diminuir / restaurar fonte |
 | <kbd>⌘</kbd> <kbd>W</kbd> | Fechar aba |
 | <kbd>⌘</kbd> <kbd>1</kbd>…<kbd>9</kbd> | Ir para a aba |
