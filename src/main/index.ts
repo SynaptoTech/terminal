@@ -171,4 +171,4 @@ app.on('before-quit', () => {
   dropAll()
   vnc.closeAll()
 })
-app.on('window-all-closed', () => process.platform !== 'darwin' && app.quit())
+app.on('window-all-closed', () => app.quit())
