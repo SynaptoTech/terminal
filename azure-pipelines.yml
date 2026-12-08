@@ -1,0 +1,53 @@
+trigger:
+  branches:
+    include: [main]
+  tags:
+    include: ['v*']
+
+strategy:
+  matrix:
+    macOS:
+      imageName: macOS-latest
+    Windows:
+      imageName: windows-latest
+    Linux:
+      imageName: ubuntu-latest
+
+pool:
+  vmImage: $(imageName)
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+    displayName: Instalar Node
+
+  - script: npm ci
+    displayName: Instalar dependências
+
+  - script: npm run typecheck
+    displayName: Verificar tipos
+
+  - script: npm run dist
+    displayName: Build do instalador
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false' # sem assinatura de código por enquanto
+      ELECTRON_BUILDER_PUBLISH: never
+
+  - task: CopyFiles@2
+    inputs:
+      SourceFolder: dist
+      Contents: |
+        *.dmg
+        *.zip
+        *.exe
+        *.AppImage
+        *.deb
+      TargetFolder: $(Build.ArtifactStagingDirectory)
+    displayName: Reunir instaladores
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: $(Build.ArtifactStagingDirectory)
+      ArtifactName: installers-$(Agent.OS)
+    displayName: Publicar artefatos

@@ -1,0 +1,165 @@
+import { app, BrowserWindow, ipcMain, shell, nativeImage, dialog } from 'electron'
+import { promises as fsp } from 'fs'
+import { homedir } from 'os'
+import { connect as tcpConnect } from 'net'
+import { join } from 'path'
+import * as store from './store'
+import * as ssh from './ssh'
+import * as telnet from './telnet'
+import * as ftp from './ftp'
+import * as vnc from './vnc'
+import * as rdp from './rdp'
+import * as term from './term'
+import * as localfs from './localfs'
+import { getFs, dropFs, dropAll, Mode } from './remotefs'
+
+function createWindow(): void {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 800,
+    minHeight: 500,
+    backgroundColor: '#1a1b26',
+    icon: join(__dirname, '../../build/icon.png'),
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: false,
+      contextIsolation: true
+    }
+  })
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  win.webContents.on('did-finish-load', async () => win.webContents.setZoomFactor((await store.getSettings()).uiZoom))
+  if (process.env['ELECTRON_RENDERER_URL']) win.loadURL(process.env['ELECTRON_RENDERER_URL'])
+  else win.loadFile(join(__dirname, '../renderer/index.html'))
+}
+
+async function need(id: string): Promise<store.Profile> {
+  const p = await store.getProfile(id)
+  if (!p) throw new Error('Perfil não encontrado')
+  return p
+}
+
+function register(): void {
+  const h = ipcMain.handle.bind(ipcMain)
+  h('profiles:list', () => store.listProfiles())
+  h('profiles:save', (_e, p) => store.saveProfile(p))
+  h('profiles:delete', (_e, id) => store.deleteProfile(id))
+  h('groups:get', () => store.getGroups())
+  h('groups:save', (_e, g) => store.saveGroups(g))
+  h('groups:rename', (_e, a, b) => store.renameGroup(a, b))
+  h('groups:delete', (_e, n) => store.deleteGroup(n))
+  h('profiles:move', (_e, id, g) => store.moveProfile(id, g))
+  h('settings:get', () => store.getSettings())
+  h('settings:save', async (_e, s) => {
+    const r = await store.saveSettings(s)
+    BrowserWindow.getAllWindows().forEach((w) => w.webContents.setZoomFactor(r.uiZoom))
+    return r
+  })
+  h('keys:list', async () => {
+    const dir = join(homedir(), '.ssh')
+    try {
+      const names = await fsp.readdir(dir)
+      const out: string[] = []
+      for (const n of names) {
+        if (n.endsWith('.pub') || /^(known_hosts|config|authorized_keys)/.test(n) || n.startsWith('.')) continue
+        const head = (await fsp.readFile(join(dir, n), 'utf8').catch(() => '')).slice(0, 60)
+        if (head.includes('PRIVATE KEY')) out.push('~/.ssh/' + n)
+      }
+      return out
+    } catch {
+      return []
+    }
+  })
+  h('keys:pick', async (e) => {
+    const w = BrowserWindow.fromWebContents(e.sender)!
+    const r = await dialog.showOpenDialog(w, {
+      title: 'Escolher chave privada',
+      defaultPath: join(homedir(), '.ssh'),
+      properties: ['openFile', 'showHiddenFiles']
+    })
+    if (r.canceled || !r.filePaths[0]) return null
+    return r.filePaths[0].replace(homedir(), '~')
+  })
+  // testa sem salvar: usa os dados do formulário; segredos vazios = mantém os salvos
+  h('profiles:test', async (_e, p: store.Profile) => {
+    const saved = await store.getProfile(p.id)
+    const prof = { ...p, password: p.password || saved?.password, passphrase: p.passphrase || saved?.passphrase }
+    const t0 = Date.now()
+    if (prof.protocol === 'ssh') {
+      const c = await ssh.openClient(prof)
+      c.end()
+    } else {
+      await new Promise<void>((res, rej) => {
+        const sock = tcpConnect({ host: prof.host, port: prof.port })
+        sock.setTimeout(8000, () => { sock.destroy(); rej(new Error('Tempo esgotado')) })
+        sock.once('connect', () => { sock.destroy(); res() })
+        sock.once('error', rej)
+      })
+    }
+    return Date.now() - t0
+  })
+  h('hosts:list', () => store.listHosts())
+  h('hosts:forget', (_e, host) => store.forgetHost(host))
+
+  // terminal: SSH ou Telnet
+  h('term:connect', async (e, profileId: string, cols: number, rows: number) => {
+    const p = await need(profileId)
+    return p.protocol === 'telnet' ? telnet.connect(p, e.sender, cols, rows) : ssh.connect(p, e.sender, cols, rows)
+  })
+  ipcMain.on('term:write', (_e, id: string, d: string) => term.write(id, d))
+  ipcMain.on('term:resize', (_e, id: string, c: number, r: number) => term.resize(id, c, r))
+  h('term:close', (_e, id) => term.close(id))
+
+  // FTP / FTPS: sessão só de arquivos
+  h('ftp:connect', async (_e, profileId: string) => ftp.connect(await need(profileId)))
+  h('fs:close', (_e, id) => dropFs(id))
+
+  // arquivos remotos (SFTP/SCP da sessão SSH, ou FTP)
+  h('remote:list', (_e, id, p) => getFs(id).list(p))
+  h('remote:mkdir', (_e, id, p) => getFs(id).mkdir(p))
+  h('remote:rename', (_e, id, a, b) => getFs(id).rename(a, b))
+  h('remote:remove', (_e, id, p, d) => getFs(id).remove(p, d))
+  h('local:list', (_e, p) => localfs.list(p))
+  h('local:mkdir', (_e, p) => localfs.mkdir(p))
+  h('local:rename', (_e, a, b) => localfs.rename(a, b))
+  h('local:remove', (_e, p) => localfs.remove(p))
+  h('transfer:upload', (e, id, tid, local, remote, mode: Mode) =>
+    getFs(id).upload(local, remote, (n, d, t) => e.sender.send('transfer:progress', tid, n, d, t), mode)
+  )
+  h('transfer:download', (e, id, tid, remote, local, isDir, mode: Mode) =>
+    getFs(id).download(remote, local, isDir, (n, d, t) => e.sender.send('transfer:progress', tid, n, d, t), mode)
+  )
+
+  // VNC (noVNC) — opcionalmente via túnel SSH
+  h('vnc:open', async (_e, profileId: string) => {
+    const p = await need(profileId)
+    const tunnel = p.tunnelId ? await need(p.tunnelId) : undefined
+    return { ...(await vnc.open(p, tunnel)), password: p.password ?? '' }
+  })
+  h('vnc:close', (_e, id) => vnc.close(id))
+
+  // RDP (Guacamole)
+  h('rdp:open', async (_e, profileId: string, w: number, hgt: number) =>
+    rdp.open(await need(profileId), await store.getSettings(), w, hgt)
+  )
+  h('rdp:startGuacd', () => rdp.startGuacdDocker())
+}
+
+app.whenReady().then(() => {
+  // em modo dev o Dock mostraria o ícone do Electron
+  if (process.platform === 'darwin' && !app.isPackaged)
+    app.dock?.setIcon(nativeImage.createFromPath(join(__dirname, '../../build/icon.png')))
+  register()
+  createWindow()
+  app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())
+})
+app.on('before-quit', () => {
+  term.closeAll()
+  dropAll()
+  vnc.closeAll()
+})
+app.on('window-all-closed', () => process.platform !== 'darwin' && app.quit())
