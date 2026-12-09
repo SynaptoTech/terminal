@@ -1,0 +1,10 @@
+name = "synapto-terminal-site"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "terminal.synapto.com.br", zone_name = "synapto.com.br", custom_domain = true }
+]
+
+[assets]
+directory = "./public"
+not_found_handling = "single-page-application"
