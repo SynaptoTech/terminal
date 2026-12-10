@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Terminal, ITerminalOptions } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import { WebLinksAddon } from '@xterm/addon-web-links'
+import { SearchAddon } from '@xterm/addon-search'
 import { Settings, fontStack, themeOf } from '../settings'
 
 const optionsOf = (s: Settings): ITerminalOptions => ({
@@ -35,12 +36,53 @@ export default function TerminalView({ sessionId, active, settings }: { sessionI
   const term = useRef<Terminal | undefined>(undefined)
   const cfg = useRef(settings)
   cfg.current = settings
+  const search = useRef<SearchAddon | undefined>(undefined)
+  const input = useRef<HTMLInputElement>(null)
+  const [find, setFind] = useState(false)
+  const [q, setQ] = useState('')
+  const [hits, setHits] = useState<{ i: number; n: number }>({ i: -1, n: 0 })
+  const [caseS, setCaseS] = useState(false)
+  const deco = { matchBackground: '#6b5cff55', activeMatchBackground: '#f5c542', matchOverviewRuler: '#8b7cff', activeMatchColorOverviewRuler: '#f5c542' }
+  const go = (dir: 1 | -1, text = q): void => {
+    const s = search.current
+    if (!s) return
+    if (!text) { s.clearDecorations(); setHits({ i: -1, n: 0 }); return }
+    const o = { caseSensitive: caseS, decorations: deco, incremental: dir === 1 && text !== q }
+    if (dir === 1) s.findNext(text, o)
+    else s.findPrevious(text, o)
+  }
+  const openFind = (): void => {
+    setFind(true)
+    const sel = term.current?.getSelection()
+    if (sel && !sel.includes('\n')) setQ(sel)
+    requestAnimationFrame(() => { input.current?.focus(); input.current?.select() })
+  }
+  const closeFind = (): void => {
+    setFind(false)
+    search.current?.clearDecorations()
+    term.current?.focus()
+  }
+
+  const openFindRef = useRef(openFind)
+  openFindRef.current = openFind
 
   useEffect(() => {
     const t = new Terminal({ ...optionsOf(cfg.current), allowProposedApi: true })
     const f = new FitAddon()
     t.loadAddon(f)
     t.loadAddon(new WebLinksAddon())
+    const sa = new SearchAddon()
+    t.loadAddon(sa)
+    search.current = sa
+    sa.onDidChangeResults(({ resultIndex, resultCount }) => setHits({ i: resultIndex, n: resultCount }))
+    t.attachCustomKeyEventHandler((e) => {
+      if (e.type === 'keydown' && (e.metaKey || e.ctrlKey) && e.shiftKey === false && e.key.toLowerCase() === 'f' && (e.metaKey || window.api.platform !== 'darwin')) {
+        e.preventDefault()
+        openFindRef.current()
+        return false
+      }
+      return true
+    })
     t.open(el.current!)
     f.fit()
     term.current = t
@@ -88,5 +130,28 @@ export default function TerminalView({ sessionId, active, settings }: { sessionI
     }
   }, [active])
 
-  return <div className="term" ref={el} style={{ background: themeOf(settings.theme).background }} />
+  return (
+    <div className="termwrap">
+      <div className="term" ref={el} style={{ background: themeOf(settings.theme).background }} />
+      {find && (
+        <div className="findbar">
+          <input
+            ref={input}
+            value={q}
+            placeholder="Buscar no terminal"
+            onChange={(e) => { setQ(e.target.value); go(1, e.target.value) }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') closeFind()
+              else if (e.key === 'Enter') { e.preventDefault(); go(e.shiftKey ? -1 : 1) }
+            }}
+          />
+          <span className="findcount">{q ? (hits.n ? `${hits.i + 1}/${hits.n}` : '0/0') : ''}</span>
+          <button className={'findopt' + (caseS ? ' on' : '')} title="Diferenciar maiúsculas" onClick={() => setCaseS((c) => !c)}>Aa</button>
+          <button title="Anterior (⇧Enter)" onClick={() => go(-1)}>↑</button>
+          <button title="Próximo (Enter)" onClick={() => go(1)}>↓</button>
+          <button title="Fechar (Esc)" onClick={closeFind}>✕</button>
+        </div>
+      )}
+    </div>
+  )
 }

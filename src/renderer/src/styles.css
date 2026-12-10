@@ -270,3 +270,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 .tabbar .sbtoggle.open { align-self: center; margin: 0 6px 0 4px; }
 /* com a barra flutuando, a faixa de arrastar da janela ficaria por baixo e engoliria os cliques */
 .app.collapsed.peek .tabbar { -webkit-app-region: no-drag; }
+.termwrap { position: relative; flex: 1; display: flex; min-height: 0; min-width: 0; }
+.termwrap > .term { flex: 1; }
+.findbar { position: absolute; top: 8px; right: 18px; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 5px 6px; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px #0008; }
+.findbar input { width: 200px; background: var(--bg); border: 1px solid var(--line); color: var(--fg); border-radius: 5px; padding: 4px 8px; font-size: 12px; outline: none; }
+.findbar input:focus { border-color: #8b7cff; }
+.findbar button { background: none; border: none; color: var(--muted); padding: 3px 6px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+.findbar button:hover, .findopt.on { color: var(--fg); background: var(--bg3); }
+.findcount { color: var(--muted); font-size: 11px; min-width: 34px; text-align: center; }

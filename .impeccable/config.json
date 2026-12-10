@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "site/public/index.html"
+        ],
+        "createdAt": "2026-12-09T22:47:00.343Z",
+        "reason": "agent: imagens do carrossel ficam em opacity 0 até a aba ser escolhida (crossfade intencional)"
+      }
+    ]
+  }
+}
