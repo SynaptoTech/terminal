@@ -70,7 +70,7 @@ export default function TerminalView({ sessionId, active, settings }: { sessionI
     const t = new Terminal({ ...optionsOf(cfg.current), allowProposedApi: true })
     const f = new FitAddon()
     t.loadAddon(f)
-    t.loadAddon(new WebLinksAddon())
+    t.loadAddon(new WebLinksAddon((_e, uri) => window.api.openUrl(uri)))
     const sa = new SearchAddon()
     t.loadAddon(sa)
     search.current = sa

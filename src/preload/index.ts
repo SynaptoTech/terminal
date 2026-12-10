@@ -77,6 +77,7 @@ const api = {
     open: (profileId: string, w: number, h: number): Promise<string> => inv('rdp:open', profileId, w, h),
     startGuacd: (): Promise<string> => inv('rdp:startGuacd')
   },
+  openUrl: (url: string) => ipcRenderer.invoke("open:url", url),
   platform: process.platform
 }
 
