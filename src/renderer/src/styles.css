@@ -278,3 +278,12 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 .findbar button { background: none; border: none; color: var(--muted); padding: 3px 6px; border-radius: 4px; font-size: 12px; cursor: pointer; }
 .findbar button:hover, .findopt.on { color: var(--fg); background: var(--bg3); }
 .findcount { color: var(--muted); font-size: 11px; min-width: 34px; text-align: center; }
+/* feedback ao clicar em "Conectar rapidamente" */
+.recent button { position: relative; overflow: hidden; transition: transform .08s ease, border-color .15s, background .15s; border: 1px solid transparent; }
+.recent button:active { transform: scale(.97); }
+.recent button.connecting { border-color: #8b7cff; background: #8b7cff1f; cursor: progress; }
+.recent button.connecting small { color: #a99cff; }
+.recent button.connecting::after { content: ''; position: absolute; left: -40%; bottom: 0; width: 40%; height: 2px; background: linear-gradient(90deg, transparent, #8b7cff, transparent); animation: conbar 1s linear infinite; }
+@keyframes conbar { to { left: 100%; } }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #8b7cff44; border-top-color: #a99cff; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

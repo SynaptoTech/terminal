@@ -243,10 +243,10 @@ export default function App() {
                 <div className="recent">
                   <div className="muted small">Conectar rapidamente</div>
                   {profiles.slice(0, 6).map((p) => (
-                    <button key={p.id} onClick={() => connect(p)}>
-                      <span><ProtoIcon p={p.protocol} /></span>
+                    <button key={p.id} className={busy === p.id ? 'connecting' : ''} disabled={busy === p.id} onClick={() => connect(p)}>
+                      <span>{busy === p.id ? <i className="spin" /> : <ProtoIcon p={p.protocol} />}</span>
                       <b>{p.name}</b>
-                      <small>{p.username ? p.username + '@' : ''}{p.host}</small>
+                      <small>{busy === p.id ? 'Conectando…' : (p.username ? p.username + '@' : '') + p.host}</small>
                     </button>
                   ))}
                 </div>
