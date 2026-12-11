@@ -45,6 +45,15 @@ export default function ProfileForm({
   const [keys, setKeys] = useState<string[]>([])
   const [ports, setPorts] = useState<{ path: string; label: string }[]>([])
   useEffect(() => { if (p.protocol === 'serial') window.api.serial.list().then(setPorts) }, [p.protocol])
+  const [deps, setDeps] = useState<{ brew: boolean; mosh: boolean; xquartz: boolean } | null>(null)
+  const checkDeps = (): void => void window.api.deps().then(setDeps)
+  useEffect(checkDeps, [])
+  const mac = window.api.platform === 'darwin'
+  const install = (brewCmd: string, url: string, linux?: string): void => {
+    if (mac && deps?.brew) window.dispatchEvent(new CustomEvent('run-local', { detail: brewCmd }))
+    else if (!mac && linux) window.dispatchEvent(new CustomEvent('run-local', { detail: linux }))
+    else window.api.openUrl(url)
+  }
   const [showPw, setShowPw] = useState(false)
   const [adv, setAdv] = useState(!!(defaultGroup || initial?.forwards || initial?.tunnelId || initial?.group || initial?.insecureTls || initial?.jumpId || initial?.x11))
   const [test, setTest] = useState<{ state: 'idle' | 'run' | 'ok' | 'err'; msg?: string }>({ state: 'idle' })
@@ -127,6 +136,15 @@ export default function ProfileForm({
           </div>
 
           <p className="pdesc">{DESC[proto]}</p>
+          {proto === 'mosh' && deps && !deps.mosh && (
+            <div className="hint need">
+              O Mosh não está instalado neste computador. O servidor também precisa dele (no servidor: <code>sudo apt install mosh</code>).
+              <div className="row">
+                <button type="button" onClick={() => install('brew install mosh', 'https://mosh.org/#getting', 'sudo apt install -y mosh')}>Instalar Mosh</button>
+                <button type="button" onClick={checkDeps}>Já instalei</button>
+              </div>
+            </div>
+          )}
           {proto === 'serial' ? (
             <div className="grid">
               <label className="span2">Porta
@@ -139,7 +157,16 @@ export default function ProfileForm({
                 </select>
               </label>
               <label className="span3">Nome<input value={p.name} placeholder={p.host || 'Ex.: Switch do rack'} onChange={(e) => set('name', e.target.value)} /></label>
-              {!ports.length && <p className="hint span3">Nenhuma porta encontrada. Conecte o cabo USB-serial e reabra este formulário.</p>}
+              {!ports.length && (
+                <div className="hint span3 need">
+                  Nenhuma porta encontrada. Conecte o cabo USB-serial e clique em procurar de novo. Se mesmo assim não aparecer, instale o driver do seu adaptador.
+                  <div className="row">
+                    <button type="button" onClick={() => window.api.serial.list().then(setPorts)}>Procurar de novo</button>
+                    <button type="button" onClick={() => window.api.openUrl('https://ftdichip.com/drivers/vcp-drivers/')}>Driver FTDI</button>
+                    <button type="button" onClick={() => window.api.openUrl('https://www.wch-ic.com/downloads/CH34XSER_MAC_ZIP.html')}>Driver CH340</button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
           <div className="grid">
@@ -243,8 +270,17 @@ export default function ProfileForm({
               {proto === 'ssh' && (
                 <label className="check">
                   <input type="checkbox" className="switch" checked={!!p.x11} onChange={(e) => set('x11', e.target.checked || undefined)} />
-                  Abrir janelas gráficas do servidor (X11) — no Mac precisa do XQuartz
+                  Abrir janelas gráficas do servidor (X11)
                 </label>
+              )}
+              {proto === 'ssh' && p.x11 && deps && !deps.xquartz && (
+                <div className="hint need">
+                  Para ver as janelas gráficas, o Mac precisa do XQuartz (gratuito). Depois de instalar, saia e entre de novo na sua conta do Mac.
+                  <div className="row">
+                    <button type="button" onClick={() => install('brew install --cask xquartz', 'https://www.xquartz.org/')}>Instalar XQuartz</button>
+                    <button type="button" onClick={checkDeps}>Já instalei</button>
+                  </div>
+                </div>
               )}
               {proto === 'vnc' && (
                 <label>Conectar através de um servidor SSH

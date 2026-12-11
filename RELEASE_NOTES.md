@@ -13,3 +13,7 @@ Esta Release contém o **código-fonte**. Para gerar o app no seu sistema (macOS
 - Jump host, X11, Mosh e porta Serial
 - Aviso quando um comando demorado termina
 - Tela "Sobre" com versão
+
+## 0.2.1
+- Avisa quando falta XQuartz (X11) ou Mosh e instala com um clique
+- Porta serial: botão "Procurar de novo" e links dos drivers FTDI e CH340

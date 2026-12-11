@@ -333,3 +333,5 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 .snip textarea { font-family: Menlo, monospace; font-size: 12px; resize: vertical; }
 .snip button { background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px; }
 .about .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.hint.need { border: 1px solid var(--accent, #6aa0ff); border-radius: 8px; padding: 10px 12px; }
+.hint.need .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }

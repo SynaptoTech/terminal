@@ -121,6 +121,15 @@ function register(): void {
     return ssh.connect(p, e.sender, cols, rows)
   })
   h('serial:list', () => serial.listPorts())
+  h('deps:check', () => {
+    const { existsSync } = require('fs') as typeof import('fs')
+    const mac = process.platform === 'darwin'
+    return {
+      brew: !!mosh.find('brew'),
+      mosh: !!mosh.find('mosh'),
+      xquartz: !mac || existsSync('/Applications/Utilities/XQuartz.app') || existsSync('/opt/X11/bin/Xquartz')
+    }
+  })
   h('sshconfig:import', () => importSshConfig())
   h('snippets:get', () => store.getSnippets())
   h('snippets:save', (_e, l) => store.saveSnippets(l))

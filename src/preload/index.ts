@@ -92,6 +92,7 @@ const api = {
     stop: (id: string) => inv('log:stop', id),
     reveal: (f: string) => inv('log:reveal', f)
   },
+  deps: () => inv('deps:check') as Promise<{ brew: boolean; mosh: boolean; xquartz: boolean }>,
   version: () => ipcRenderer.invoke('app:version') as Promise<string>,
   openUrl: (url: string) => ipcRenderer.invoke('open:url', url),
   platform: process.platform

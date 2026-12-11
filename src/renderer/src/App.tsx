@@ -91,10 +91,20 @@ export default function App() {
     window.api.snippets.get().then(setSnippets)
     const reload = (): void => void window.api.profiles.list().then(setProfiles)
     window.addEventListener('profiles-changed', reload)
+    const runLocal = async (e: Event): Promise<void> => {
+      const cmd = (e as CustomEvent<string>).detail
+      try {
+        const r = await window.api.shell.open(undefined, 100, 30)
+        addTab({ kind: 'terminal', title: 'Instalação', sessionId: r.id, profileId: '', profileName: 'Local', protocol: 'local' })
+        setTimeout(() => window.api.term.write(r.id, cmd + '\r'), 900)
+      } catch (err) { setError('Não foi possível abrir o terminal local: ' + cleanErr(err)) }
+    }
+    window.addEventListener('run-local', runLocal)
     const off = window.api.term.onClose((sid) => onSessionClosed(sid))
     return () => {
       off()
       window.removeEventListener('profiles-changed', reload)
+      window.removeEventListener('run-local', runLocal)
     }
   }, [])
 

@@ -6,7 +6,7 @@ import type { WebContents } from 'electron'
 import { Profile, getProfile } from './store'
 import * as term from './term'
 
-const find = (bin: string): string | undefined =>
+export const find = (bin: string): string | undefined =>
   ['/opt/homebrew/bin/', '/usr/local/bin/', '/usr/bin/']
     .map((d) => d + bin)
     .concat((process.env.PATH ?? '').split(process.platform === 'win32' ? ';' : ':').map((d) => d + '/' + bin))
