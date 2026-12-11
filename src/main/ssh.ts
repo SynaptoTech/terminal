@@ -5,14 +5,23 @@ import { createServer, Server } from 'net'
 import { posix, join } from 'path'
 import { homedir } from 'os'
 import type { WebContents } from 'electron'
-import { Profile, checkHost, getSettings } from './store'
+import { Profile, checkHost, getSettings, getProfile } from './store'
+import { connect as netConnect } from 'net'
 import * as term from './term'
 import { setFs, dropFs, FileItem, Progress, RemoteFs } from './remotefs'
 import { scpUpload, scpDownload } from './scp'
 
 /** Abre (e autentica) um cliente SSH a partir de um perfil. */
-export async function openClient(profile: Profile): Promise<Client> {
+export async function openClient(profile: Profile, depth = 0): Promise<Client> {
   const client = new Client()
+  // jump host: abre a conexão intermediária e passa por ela até o destino
+  let jump: Client | undefined
+  if (profile.jumpId) {
+    if (depth > 4) throw new Error('Cadeia de servidores intermediários longa demais')
+    const jp = await getProfile(profile.jumpId)
+    if (!jp) throw new Error('Servidor intermediário não encontrado')
+    jump = await openClient(jp, depth + 1)
+  }
   const port = profile.port || 22
   const st = await getSettings()
   const cfg: Record<string, unknown> = {
@@ -26,6 +35,12 @@ export async function openClient(profile: Profile): Promise<Client> {
     hostVerifier: (hash: string, cb: (ok: boolean) => void) => {
       checkHost(`${profile.host}:${port}`, hash).then(cb, () => cb(false))
     }
+  }
+  if (jump) {
+    cfg.sock = await new Promise((res, rej) =>
+      jump!.forwardOut('127.0.0.1', 0, profile.host, port, (e, ch) => (e ? rej(new Error('Servidor intermediário recusou: ' + e.message)) : res(ch)))
+    )
+    client.on('close', () => jump!.end())
   }
   if (profile.authType === 'key') {
     if (!profile.keyPath) throw new Error('Caminho da chave não informado')
@@ -87,9 +102,24 @@ export async function connect(profile: Profile, sender: WebContents, cols = 80, 
   const client = await openClient(profile)
   const termType = (await getSettings()).termType || 'xterm-256color'
   const shell = await new Promise<ClientChannel>((resolve, reject) =>
-    client.shell({ term: termType, cols, rows }, (err, s) => (err ? reject(err) : resolve(s)))
+    client.shell({ term: termType, cols, rows }, profile.x11 ? { x11: true } : {}, (err, s) => (err ? reject(err) : resolve(s)))
   )
   const ev = term.emitter(id, sender)
+  if (profile.x11) {
+    // encaminha janelas X11 para o servidor X local (XQuartz no Mac)
+    client.on('x11', (_info, accept) => {
+      const ch = accept()
+      const disp = process.env.DISPLAY ?? ''
+      const m = disp.match(/^(?:([^:]*):)?(\d+)/)
+      const n = m ? +m[2] : 0
+      const sock = disp.startsWith('/') || !m?.[1] ? netConnect(disp.startsWith('/') ? disp : `/tmp/.X11-unix/X${n}`) : netConnect(6000 + n, m[1])
+      sock.on('error', () => {
+        ev.data('\r\n\x1b[33m[X11] Não achei um servidor X local. No Mac instale o XQuartz (xquartz.org).\x1b[0m\r\n')
+        ch.close()
+      })
+      sock.pipe(ch).pipe(sock)
+    })
+  }
   const forwards = profile.forwards ? startForwards(client, profile.forwards, ev.data) : []
   let closed = false
   const shutdown = (): void => {

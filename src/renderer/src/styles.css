@@ -287,3 +287,49 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 @keyframes conbar { to { left: 100%; } }
 .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #8b7cff44; border-top-color: #a99cff; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* ---- tela dividida ---- */
+.panes { flex: 1; display: flex; min-height: 0; min-width: 0; gap: 1px; background: var(--line); }
+.panes.col { flex-direction: column; }
+.pane { flex: 1; display: flex; min-width: 0; min-height: 0; background: var(--bg); position: relative; }
+.pane.on::after { content: ''; position: absolute; inset: 0; border: 1px solid #8b7cff66; pointer-events: none; }
+/* ---- abas ---- */
+.tab.dead span { color: #e0af68; }
+.tabname { width: 140px; background: var(--bg); border: 1px solid #8b7cff; color: var(--fg); border-radius: 4px; padding: 2px 6px; font-size: 12px; }
+.pcount { font-style: normal; font-size: 10px; background: var(--bg3); border-radius: 8px; padding: 0 5px; color: var(--muted); }
+.recdot { width: 7px; height: 7px; border-radius: 50%; background: #f7768e; display: inline-block; animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.tools { margin-left: auto; display: flex; align-items: center; gap: 2px; padding: 0 6px 3px; align-self: center; }
+.tools .tool { margin: 0 0 0 6px; }
+.ticon { background: none; border: none; color: var(--muted); padding: 5px; border-radius: 6px; display: inline-flex; cursor: pointer; }
+.ticon:hover { color: var(--fg); background: var(--bg3); }
+.ticon.rec { color: #f7768e; }
+.ticon.bc { color: #1a1b26; background: #e0af68; }
+.snipwrap { position: relative; }
+.menu.right { left: auto; right: 0; max-width: 380px; }
+.menu .msep { border-top: 1px solid #2c2f45; margin-top: 4px; color: #a99cff; }
+.menu .nohover:hover { background: none; cursor: default; }
+.menu div span.small { margin-left: 6px; overflow: hidden; text-overflow: ellipsis; }
+.ctxbg { position: fixed; inset: 0; z-index: 60; }
+.menu.ctx { position: fixed; top: 0; min-width: 190px; }
+.bcbar { background: #e0af68; color: #1a1b26; padding: 5px 12px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.bcbar button { background: #1a1b2633; border: none; border-radius: 4px; padding: 2px 8px; color: #1a1b26; cursor: pointer; }
+/* ---- paleta ⌘K ---- */
+.palbg { align-items: flex-start; padding-top: 12vh; }
+.palette { width: 600px; max-width: 90vw; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 20px 60px #000a; overflow: hidden; }
+.palette input { width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid var(--line); color: var(--fg); padding: 14px 16px; font-size: 15px; outline: none; }
+.pallist { max-height: 50vh; overflow: auto; padding: 6px; }
+.palitem { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+.palitem.on { background: #8b7cff26; }
+.palic { color: #a99cff; display: inline-flex; width: 18px; }
+.pallabel { white-space: nowrap; }
+.palhint { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.palempty { padding: 12px; }
+/* ---- comandos salvos ---- */
+.modal.snippets { width: 640px; max-width: 92vw; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.modal.snippets header { display: flex; align-items: center; justify-content: space-between; }
+.modal.snippets footer { display: flex; gap: 8px; justify-content: flex-end; }
+.sniplist { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow: auto; }
+.snip { display: grid; grid-template-columns: 170px 1fr 28px; gap: 6px; align-items: start; }
+.snip textarea { font-family: Menlo, monospace; font-size: 12px; resize: vertical; }
+.snip button { background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px; }
+.about .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }

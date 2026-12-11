@@ -19,6 +19,8 @@ const PROTO: Record<string, React.ReactElement> = {
   ftp: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   ftps: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><rect x="9.5" y="12" width="5" height="4" rx=".8" /><path d="M10.5 12v-1.2a1.5 1.5 0 0 1 3 0V12" /></>,
   vnc: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>,
+  mosh: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 10 3 2-3 2M12 15h4M15 8c1 1 2 1 3 0" /></>,
+  serial: <><path d="M6 3v6M10 3v6M14 3v6M18 3v6" /><rect x="4" y="9" width="16" height="7" rx="2" /><path d="M12 16v5" /></>,
   rdp: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4M3 10h18M12 4v12" /></>
 }
 export const ProtoIcon = ({ p, size = 16 }: { p?: string; size?: number }) => (
@@ -39,3 +41,9 @@ export const IconPin = ({ off }: { off?: boolean }) => (
     {off && <path d="M4 4l16 16" />}
   </svg>
 )
+export const IconSplit = ({ dir }: { dir: 'row' | 'col' }) => (
+  <svg {...L}><rect x="3" y="4" width="18" height="16" rx="2" />{dir === 'row' ? <path d="M12 4v16" /> : <path d="M3 12h18" />}</svg>
+)
+export const IconSnippet = () => <svg {...L}><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13 5l-2 14" /></svg>
+export const IconBroadcast = () => <svg {...L}><circle cx="12" cy="12" r="2" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" /></svg>
+export const IconRecord = ({ on }: { on?: boolean }) => <svg {...L}><circle cx="12" cy="12" r="8" />{on ? <circle cx="12" cy="12" r="4" fill="#f7768e" stroke="none" /> : <circle cx="12" cy="12" r="3.5" />}</svg>

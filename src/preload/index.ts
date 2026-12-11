@@ -77,7 +77,23 @@ const api = {
     open: (profileId: string, w: number, h: number): Promise<string> => inv('rdp:open', profileId, w, h),
     startGuacd: (): Promise<string> => inv('rdp:startGuacd')
   },
-  openUrl: (url: string) => ipcRenderer.invoke("open:url", url),
+  serial: { list: (): Promise<{ path: string; label: string }[]> => inv('serial:list') },
+  sshConfig: { import: (): Promise<{ added: number; skipped: number }> => inv('sshconfig:import') },
+  snippets: {
+    get: (): Promise<{ id: string; name: string; cmd: string }[]> => inv('snippets:get'),
+    save: (l: { id: string; name: string; cmd: string }[]) => inv('snippets:save', l)
+  },
+  data: {
+    export: (withSecrets: boolean): Promise<string | null> => inv('data:export', withSecrets),
+    import: (): Promise<{ added: number; updated: number } | null> => inv('data:import')
+  },
+  log: {
+    start: (id: string, name: string): Promise<string | null> => inv('log:start', id, name),
+    stop: (id: string) => inv('log:stop', id),
+    reveal: (f: string) => inv('log:reveal', f)
+  },
+  version: () => ipcRenderer.invoke('app:version') as Promise<string>,
+  openUrl: (url: string) => ipcRenderer.invoke('open:url', url),
   platform: process.platform
 }
 

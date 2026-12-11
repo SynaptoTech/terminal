@@ -51,6 +51,11 @@ Administrar servidores normalmente exige um app para SSH, outro para SFTP, outro
 - **Túneis locais** (port forwarding): acesse o banco do servidor em `localhost:5432` no seu computador
 - Keepalive, tempo limite e tipo de terminal configuráveis
 - Telnet para equipamentos legados (switches, roteadores)
+- **Dividir o terminal** em painéis, **paleta de comandos** (⌘K), **comandos salvos** e **digitar em todos os terminais**
+- **Reconectar** com Enter (ou automático), **gravar sessão** em arquivo, aviso quando um comando demorado termina
+- Abas renomeáveis, duplicáveis e arrastáveis
+- **Jump host** (ProxyJump), **X11** (requer XQuartz no macOS), **Mosh** (requer `mosh` local e `mosh-server` no servidor) e **porta Serial**
+- Importa o `~/.ssh/config`; exporta/importa conexões em JSON
 
 ### Arquivos: SFTP, SCP, FTP e FTPS
 
@@ -185,7 +190,12 @@ git push --follow-tags
 | <kbd>⌘</kbd> <kbd>B</kbd> | Fixar / desafixar a barra lateral (desafixada, aparece ao passar o mouse na borda esquerda) |
 | <kbd>⌘</kbd> <kbd>F</kbd> | Buscar no terminal (Enter próximo, ⇧Enter anterior, Esc fecha) |
 | <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>0</kbd> | Aumentar / diminuir / restaurar fonte |
-| <kbd>⌘</kbd> <kbd>W</kbd> | Fechar aba |
+| <kbd>⌘</kbd> <kbd>K</kbd> | Paleta de comandos |
+| <kbd>⌘</kbd> <kbd>D</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>D</kbd> | Dividir lado a lado / em cima e embaixo |
+| <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>setas</kbd> | Mudar de painel |
+| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>I</kbd> | Digitar em todos os terminais |
+| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>S</kbd> | Gravar sessão em arquivo |
+| <kbd>⌘</kbd> <kbd>W</kbd> | Fechar painel / aba |
 | <kbd>⌘</kbd> <kbd>1</kbd>…<kbd>9</kbd> | Ir para a aba |
 | <kbd>⌃</kbd> <kbd>Tab</kbd> | Próxima aba |
 | <kbd>Esc</kbd> / <kbd>⌘</kbd> <kbd>Enter</kbd> | Fechar / salvar formulário |

@@ -24,6 +24,8 @@ export interface Settings {
   localShell: string
   guacdHost: string
   guacdPort: number
+  notifyDone: boolean
+  autoReconnect: boolean
 }
 
 export const MONO_FONTS = [

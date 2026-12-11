@@ -11,14 +11,16 @@ const parseFwd = (s?: string): Fwd[] =>
 const fmtFwd = (f: Fwd[]): string =>
   f.filter((x) => x.local && x.host && x.remote).map((x) => `${x.local}:${x.host}:${x.remote}`).join('\n')
 
-const SHORT: Record<string, string> = { ssh: 'SSH', telnet: 'Telnet', ftp: 'FTP', ftps: 'FTPS', vnc: 'VNC', rdp: 'RDP' }
+const SHORT: Record<string, string> = { ssh: 'SSH', telnet: 'Telnet', ftp: 'FTP', ftps: 'FTPS', vnc: 'VNC', rdp: 'RDP', mosh: 'Mosh', serial: 'Serial' }
 const DESC: Record<string, string> = {
   ssh: 'Terminal + arquivos',
   telnet: 'Terminal sem criptografia',
   ftp: 'Arquivos',
   ftps: 'Arquivos com TLS',
   vnc: 'Tela (Mac/Linux)',
-  rdp: 'Tela (Windows)'
+  rdp: 'Tela (Windows)',
+  mosh: 'SSH que aguenta internet ruim e troca de rede (precisa do mosh instalado aqui e no servidor)',
+  serial: 'Roteadores, switches, Arduino pela porta serial/USB'
 }
 
 export default function ProfileForm({
@@ -41,8 +43,10 @@ export default function ProfileForm({
   )
   const [fwd, setFwd] = useState<Fwd[]>(parseFwd(initial?.forwards))
   const [keys, setKeys] = useState<string[]>([])
+  const [ports, setPorts] = useState<{ path: string; label: string }[]>([])
+  useEffect(() => { if (p.protocol === 'serial') window.api.serial.list().then(setPorts) }, [p.protocol])
   const [showPw, setShowPw] = useState(false)
-  const [adv, setAdv] = useState(!!(defaultGroup || initial?.forwards || initial?.tunnelId || initial?.group || initial?.insecureTls))
+  const [adv, setAdv] = useState(!!(defaultGroup || initial?.forwards || initial?.tunnelId || initial?.group || initial?.insecureTls || initial?.jumpId || initial?.x11))
   const [test, setTest] = useState<{ state: 'idle' | 'run' | 'ok' | 'err'; msg?: string }>({ state: 'idle' })
   const hostRef = useRef<HTMLInputElement>(null)
 
@@ -51,7 +55,8 @@ export default function ProfileForm({
     setTest({ state: 'idle' })
   }
   const proto = p.protocol
-  const usesPassword = proto !== 'telnet' && (proto !== 'ssh' || p.authType === 'password')
+  const sshLike = proto === 'ssh' || proto === 'mosh'
+  const usesPassword = proto !== 'telnet' && proto !== 'serial' && (!sshLike || p.authType === 'password')
   const sshProfiles = profiles.filter((x) => (x.protocol ?? 'ssh') === 'ssh' && x.id !== p.id)
   const groups = [...new Set(profiles.map((x) => x.group).filter(Boolean))] as string[]
 
@@ -78,7 +83,7 @@ export default function ProfileForm({
   }
 
   const final = (): Profile => ({ ...p, name: p.name.trim() || p.host, forwards: fmtFwd(fwd) || undefined })
-  const valid = !!p.host.trim() && (proto !== 'ssh' && proto !== 'rdp' ? true : !!p.username.trim()) && (proto !== 'ssh' || p.authType !== 'key' || !!p.keyPath)
+  const valid = !!p.host.trim() && (!sshLike && proto !== 'rdp' ? true : !!p.username.trim()) && (!sshLike || p.authType !== 'key' || !!p.keyPath)
 
   function submit(): void {
     if (valid) onSave(final())
@@ -122,6 +127,21 @@ export default function ProfileForm({
           </div>
 
           <p className="pdesc">{DESC[proto]}</p>
+          {proto === 'serial' ? (
+            <div className="grid">
+              <label className="span2">Porta
+                <input list="ports" value={p.host} placeholder={window.api.platform === 'win32' ? 'COM3' : '/dev/tty.usbserial-…'} onChange={(e) => set('host', e.target.value)} />
+                <datalist id="ports">{ports.map((x) => <option key={x.path} value={x.path}>{x.label}</option>)}</datalist>
+              </label>
+              <label>Velocidade (baud)
+                <select value={p.baud ?? 115200} onChange={(e) => set('baud', +e.target.value)}>
+                  {[1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600].map((b) => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </label>
+              <label className="span3">Nome<input value={p.name} placeholder={p.host || 'Ex.: Switch do rack'} onChange={(e) => set('name', e.target.value)} /></label>
+              {!ports.length && <p className="hint span3">Nenhuma porta encontrada. Conecte o cabo USB-serial e reabra este formulário.</p>}
+            </div>
+          ) : (
           <div className="grid">
             <label className="span2">Host ou IP
               <input ref={hostRef} value={p.host} placeholder="servidor.com ou usuario@host:porta" onChange={(e) => onHost(e.target.value)} />
@@ -131,8 +151,9 @@ export default function ProfileForm({
               <input value={p.name} placeholder={p.host || 'Ex.: Produção'} onChange={(e) => set('name', e.target.value)} />
             </label>
           </div>
+          )}
 
-          {proto !== 'telnet' && (
+          {proto !== 'telnet' && proto !== 'serial' && (
             <>
               <div className="sep" />
               <div className="grid">
@@ -144,7 +165,7 @@ export default function ProfileForm({
                 )}
               </div>
 
-              {proto === 'ssh' && (
+              {sshLike && (
                 <div className="seg">
                   {([['password', 'Senha', <IconLock key="l" />], ['key', 'Chave privada', <IconKey key="k" />], ['agent', 'SSH agent', <IconShield key="s" />]] as const).map(([v, l, ic]) => (
                     <button type="button" key={v} className={p.authType === v ? 'on' : ''} onClick={() => set('authType', v)}>{ic}{l}</button>
@@ -161,7 +182,7 @@ export default function ProfileForm({
                 </label>
               )}
 
-              {proto === 'ssh' && p.authType === 'key' && (
+              {sshLike && p.authType === 'key' && (
                 <>
                   <label>Chave privada
                     <div className="inbtn">
@@ -178,7 +199,7 @@ export default function ProfileForm({
                   </label>
                 </>
               )}
-              {proto === 'ssh' && p.authType === 'agent' && (
+              {sshLike && p.authType === 'agent' && (
                 <p className="hint">Usa as chaves carregadas no ssh-agent do sistema (<code>ssh-add</code>). Nenhuma senha é guardada no app.</p>
               )}
             </>
@@ -211,6 +232,20 @@ export default function ProfileForm({
                 </div>
               )}
 
+              {sshLike && (
+                <label>Passar antes por um servidor intermediário (jump host)
+                  <select value={p.jumpId ?? ''} onChange={(e) => set('jumpId', e.target.value || undefined)}>
+                    <option value="">Direto, sem servidor intermediário</option>
+                    {sshProfiles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                  </select>
+                </label>
+              )}
+              {proto === 'ssh' && (
+                <label className="check">
+                  <input type="checkbox" className="switch" checked={!!p.x11} onChange={(e) => set('x11', e.target.checked || undefined)} />
+                  Abrir janelas gráficas do servidor (X11) — no Mac precisa do XQuartz
+                </label>
+              )}
               {proto === 'vnc' && (
                 <label>Conectar através de um servidor SSH
                   <select value={p.tunnelId ?? ''} onChange={(e) => set('tunnelId', e.target.value || undefined)}>

@@ -1,3 +1,15 @@
 **Synapto Terminal** — SSH · SFTP · SCP · FTP/FTPS · Telnet · VNC · RDP em um só app.
 
 Esta Release contém o **código-fonte**. Para gerar o app no seu sistema (macOS, Windows ou Linux), siga [Compilar a partir do código](https://github.com/SynaptoTech/terminal#-compilar-a-partir-do-código).
+
+## Novidades da 0.2.0
+- Dividir o terminal (⌘D / ⇧⌘D) e navegar com ⌥⌘ + setas
+- Paleta de comandos (⌘K)
+- Comandos salvos (snippets) e digitar em todos os terminais (⇧⌘I)
+- Gravar sessão em arquivo (⇧⌘S)
+- Reconectar com Enter ou automaticamente
+- Abas: renomear (duplo clique), duplicar, arrastar, menu do botão direito
+- Importar `~/.ssh/config`, exportar/importar conexões
+- Jump host, X11, Mosh e porta Serial
+- Aviso quando um comando demorado termina
+- Tela "Sobre" com versão

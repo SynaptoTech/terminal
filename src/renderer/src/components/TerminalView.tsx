@@ -30,7 +30,36 @@ function beep(): void {
   o.stop(audio.currentTime + 0.15)
 }
 
-export default function TerminalView({ sessionId, active, settings }: { sessionId: string; active: boolean; settings: Settings }) {
+export default function TerminalView({
+  sessionId,
+  active,
+  settings,
+  title = '',
+  dead = false,
+  onInput,
+  onReconnect,
+  onFocus
+}: {
+  sessionId: string
+  active: boolean
+  settings: Settings
+  title?: string
+  dead?: boolean
+  /** substitui o envio normal (ex.: digitar em todos os terminais) */
+  onInput?: (d: string) => void
+  onReconnect?: () => void
+  onFocus?: () => void
+}) {
+  const sid = useRef(sessionId)
+  sid.current = sessionId
+  const inputRef = useRef(onInput)
+  inputRef.current = onInput
+  const deadRef = useRef(dead)
+  deadRef.current = dead
+  const reconRef = useRef(onReconnect)
+  reconRef.current = onReconnect
+  const titleRef = useRef(title)
+  titleRef.current = title
   const el = useRef<HTMLDivElement>(null)
   const fit = useRef<FitAddon | undefined>(undefined)
   const term = useRef<Terminal | undefined>(undefined)
@@ -63,6 +92,8 @@ export default function TerminalView({ sessionId, active, settings }: { sessionI
     term.current?.focus()
   }
 
+  const onFocusRef = useRef(onFocus)
+  onFocusRef.current = onFocus
   const openFindRef = useRef(openFind)
   openFindRef.current = openFind
 
@@ -87,15 +118,36 @@ export default function TerminalView({ sessionId, active, settings }: { sessionI
     f.fit()
     term.current = t
     fit.current = f
-    window.api.term.resize(sessionId, t.cols, t.rows)
-
-    const d1 = t.onData((d) => window.api.term.write(sessionId, d))
-    const d2 = t.onResize(({ cols, rows }) => window.api.term.resize(sessionId, cols, rows))
+    const d1 = t.onData((d) => {
+      if (deadRef.current) {
+        if (d.includes('\r')) reconRef.current?.()
+        return
+      }
+      if (inputRef.current) inputRef.current(d)
+      else window.api.term.write(sid.current, d)
+    })
+    const d2 = t.onResize(({ cols, rows }) => window.api.term.resize(sid.current, cols, rows))
     const d3 = t.onSelectionChange(() => {
       if (cfg.current.copyOnSelect && t.hasSelection()) navigator.clipboard.writeText(t.getSelection())
     })
     const d4 = t.onBell(() => cfg.current.bell && beep())
-    const off = window.api.term.onData((id, data) => id === sessionId && t.write(data))
+    // aviso quando um comando demorado termina com o app em segundo plano
+    let burstStart = 0
+    let quiet = 0
+    const off = window.api.term.onData((id, data) => {
+      if (id !== sid.current) return
+      t.write(data)
+      const now = Date.now()
+      if (!burstStart || now - lastOut > 4000) burstStart = now
+      lastOut = now
+      clearTimeout(quiet)
+      quiet = window.setTimeout(() => {
+        if (cfg.current.notifyDone && !document.hasFocus() && lastOut - burstStart > 8000)
+          new Notification('Comando terminou', { body: titleRef.current || 'Terminal', silent: false })
+        burstStart = 0
+      }, 2500)
+    })
+    let lastOut = 0
     const ro = new ResizeObserver(() => el.current && el.current.offsetParent && f.fit())
     ro.observe(el.current!)
     const ctx = (e: MouseEvent): void => {
@@ -107,13 +159,26 @@ export default function TerminalView({ sessionId, active, settings }: { sessionI
       } else navigator.clipboard.readText().then((x) => t.paste(x))
     }
     el.current!.addEventListener('contextmenu', ctx)
+    const foc = (): void => onFocusRef.current?.()
+    el.current!.addEventListener('mousedown', foc)
     return () => {
       ;[d1, d2, d3, d4].forEach((d) => d.dispose())
       off()
+      clearTimeout(quiet)
       ro.disconnect()
       t.dispose()
     }
+  }, [])
+
+  // nova sessão (reconexão): mantém o histórico e ajusta o tamanho
+  useEffect(() => {
+    const t = term.current
+    if (t) window.api.term.resize(sessionId, t.cols, t.rows)
   }, [sessionId])
+
+  useEffect(() => {
+    if (dead) term.current?.write('\r\n\x1b[33m── Conexão encerrada. Pressione Enter para reconectar ──\x1b[0m\r\n')
+  }, [dead])
 
   // aplica mudanças de configuração ao vivo
   useEffect(() => {
@@ -131,7 +196,7 @@ export default function TerminalView({ sessionId, active, settings }: { sessionI
   }, [active])
 
   return (
-    <div className="termwrap">
+    <div className={'termwrap' + (active ? ' focused' : '')}>
       <div className="term" ref={el} style={{ background: themeOf(settings.theme).background }} />
       {find && (
         <div className="findbar">

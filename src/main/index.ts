@@ -10,6 +10,9 @@ import * as local from './local'
 import * as ftp from './ftp'
 import * as vnc from './vnc'
 import * as rdp from './rdp'
+import * as mosh from './mosh'
+import * as serial from './serial'
+import { importSshConfig } from './sshconfig'
 import * as term from './term'
 import * as localfs from './localfs'
 import { getFs, dropFs, dropAll, Mode } from './remotefs'
@@ -90,7 +93,10 @@ function register(): void {
     const saved = await store.getProfile(p.id)
     const prof = { ...p, password: p.password || saved?.password, passphrase: p.passphrase || saved?.passphrase }
     const t0 = Date.now()
-    if (prof.protocol === 'ssh') {
+    if (prof.protocol === 'serial') {
+      const ports = await serial.listPorts()
+      if (!ports.some((x) => x.path === prof.host)) throw new Error('Porta não encontrada')
+    } else if (prof.protocol === 'ssh' || prof.protocol === 'mosh') {
       const c = await ssh.openClient(prof)
       c.end()
     } else {
@@ -109,8 +115,38 @@ function register(): void {
   // terminal: SSH ou Telnet
   h('term:connect', async (e, profileId: string, cols: number, rows: number) => {
     const p = await need(profileId)
-    return p.protocol === 'telnet' ? telnet.connect(p, e.sender, cols, rows) : ssh.connect(p, e.sender, cols, rows)
+    if (p.protocol === 'telnet') return telnet.connect(p, e.sender, cols, rows)
+    if (p.protocol === 'mosh') return mosh.connect(p, e.sender, cols, rows)
+    if (p.protocol === 'serial') return serial.connect(p, e.sender)
+    return ssh.connect(p, e.sender, cols, rows)
   })
+  h('serial:list', () => serial.listPorts())
+  h('sshconfig:import', () => importSshConfig())
+  h('snippets:get', () => store.getSnippets())
+  h('snippets:save', (_e, l) => store.saveSnippets(l))
+  h('data:export', async (e, withSecrets: boolean) => {
+    const w = BrowserWindow.fromWebContents(e.sender)!
+    const r = await dialog.showSaveDialog(w, { title: 'Exportar conexões', defaultPath: join(homedir(), 'Downloads', 'synapto-conexoes.json'), filters: [{ name: 'JSON', extensions: ['json'] }] })
+    if (r.canceled || !r.filePath) return null
+    await fsp.writeFile(r.filePath, await store.exportData(withSecrets), { mode: 0o600 })
+    return r.filePath
+  })
+  h('data:import', async (e) => {
+    const w = BrowserWindow.fromWebContents(e.sender)!
+    const r = await dialog.showOpenDialog(w, { title: 'Importar conexões', filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] })
+    if (r.canceled || !r.filePaths[0]) return null
+    return store.importData(await fsp.readFile(r.filePaths[0], 'utf8'))
+  })
+  h('log:start', async (e, id: string, name: string) => {
+    const w = BrowserWindow.fromWebContents(e.sender)!
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')
+    const r = await dialog.showSaveDialog(w, { title: 'Gravar sessão em arquivo', defaultPath: join(homedir(), 'Documents', `${name.replace(/[^\w.-]+/g, '_')}-${stamp}.log`) })
+    if (r.canceled || !r.filePath) return null
+    term.startLog(id, r.filePath)
+    return r.filePath
+  })
+  h('log:stop', (_e, id: string) => term.stopLog(id))
+  h('log:reveal', (_e, f: string) => shell.showItemInFolder(f))
   h('local:shells', () => local.listShells())
   h('local:open', async (e, shellId: string | undefined, cols: number, rows: number) =>
     local.connect(shellId || (await store.getSettings()).localShell || undefined, e.sender, cols, rows)
@@ -156,8 +192,10 @@ function register(): void {
 
 // Mantém a pasta de dados fixa, mesmo que o bundle se chame "Terminal" no macOS
 app.setName("Synapto Terminal")
-app.setPath("userData", join(app.getPath("appData"), "Synapto Terminal"))
+if (!app.commandLine.hasSwitch("user-data-dir")) app.setPath("userData", join(app.getPath("appData"), "Synapto Terminal"))
 
+app.setAboutPanelOptions({ applicationName: "Synapto Terminal", applicationVersion: app.getVersion(), copyright: "© Synapto · MIT", website: "https://github.com/SynaptoTech/terminal" })
+ipcMain.handle("app:version", () => app.getVersion())
 ipcMain.handle("open:url", (_e, url: string) => { if (/^https?:\/\//i.test(url)) return shell.openExternal(url) })
 
 app.whenReady().then(() => {

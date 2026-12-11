@@ -1,8 +1,9 @@
 import { app, safeStorage } from 'electron'
 import { promises as fs } from 'fs'
 import { join } from 'path'
+import { randomUUID } from 'crypto'
 
-export type Protocol = 'ssh' | 'telnet' | 'ftp' | 'ftps' | 'vnc' | 'rdp'
+export type Protocol = 'ssh' | 'telnet' | 'ftp' | 'ftps' | 'vnc' | 'rdp' | 'mosh' | 'serial'
 
 export interface Profile {
   id: string
@@ -22,6 +23,12 @@ export interface Profile {
   forwards?: string
   /** FTPS: aceitar certificado inválido/autoassinado */
   insecureTls?: boolean
+  /** SSH/Mosh: passar antes por este perfil SSH (jump host / ProxyJump) */
+  jumpId?: string
+  /** SSH: encaminhar janelas X11 (precisa do XQuartz no Mac) */
+  x11?: boolean
+  /** Serial: velocidade (baud) */
+  baud?: number
   password?: string
   passphrase?: string
 }
@@ -60,6 +67,9 @@ export interface Settings {
   // desktop remoto
   guacdHost: string
   guacdPort: number
+  // avisos
+  notifyDone: boolean
+  autoReconnect: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -85,7 +95,9 @@ export const DEFAULT_SETTINGS: Settings = {
   confirmDelete: true,
   localShell: '',
   guacdHost: '127.0.0.1',
-  guacdPort: 4822
+  guacdPort: 4822,
+  notifyDone: true,
+  autoReconnect: false
 }
 
 type StoredProfile = Omit<Profile, 'password' | 'passphrase'> & { pw?: string; pp?: string }
@@ -97,6 +109,7 @@ interface Disk {
   /** grupos (inclusive vazios), na ordem de exibição, e os recolhidos */
   groups?: string[]
   collapsed?: string[]
+  snippets?: Snippet[]
 }
 
 const file = (): string => join(app.getPath('userData'), 'data.json')
@@ -240,4 +253,50 @@ export async function checkHost(key: string, fingerprint: string): Promise<boole
     return true
   }
   return known === fingerprint
+}
+
+export interface Snippet {
+  id: string
+  name: string
+  cmd: string
+}
+export async function getSnippets(): Promise<Snippet[]> {
+  return (await read()).snippets ?? []
+}
+export async function saveSnippets(list: Snippet[]): Promise<Snippet[]> {
+  const d = await read()
+  d.snippets = list
+  await write(d)
+  return list
+}
+
+/** Exporta conexões, grupos e comandos salvos. Senhas só se pedido (em texto puro). */
+export async function exportData(withSecrets: boolean): Promise<string> {
+  const d = await read()
+  const profiles = d.profiles.map((p) => {
+    const { pw, pp, ...rest } = p
+    return withSecrets ? { ...rest, password: dec(pw), passphrase: dec(pp) } : rest
+  })
+  return JSON.stringify({ app: 'synapto-terminal', version: 1, profiles, groups: d.groups ?? [], snippets: d.snippets ?? [] }, null, 2)
+}
+
+/** Importa; conexões com o mesmo id são atualizadas, as demais adicionadas. */
+export async function importData(json: string): Promise<{ added: number; updated: number }> {
+  const inc = JSON.parse(json) as { profiles?: Profile[]; groups?: string[]; snippets?: Snippet[] }
+  if (!Array.isArray(inc.profiles)) throw new Error('Arquivo inválido: não há conexões')
+  let added = 0
+  let updated = 0
+  for (const p of inc.profiles) {
+    if (!p.host && p.protocol !== 'serial') continue
+    const exists = (await read()).profiles.some((x) => x.id === p.id)
+    await saveProfile({ ...p, id: p.id || randomUUID(), protocol: p.protocol ?? 'ssh' })
+    if (exists) updated++
+    else added++
+  }
+  const d = await read()
+  d.groups = [...new Set([...(d.groups ?? []), ...(inc.groups ?? [])])]
+  const ids = new Set((d.snippets ?? []).map((x) => x.id))
+  d.snippets = [...(d.snippets ?? []), ...(inc.snippets ?? []).filter((x) => !ids.has(x.id))]
+  await write(d)
+  return { added, updated }
 }

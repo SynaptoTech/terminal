@@ -1,7 +1,7 @@
 {
   "name": "synapto-terminal",
   "productName": "Synapto Terminal",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Cliente de acesso remoto tudo-em-um: SSH, SFTP, SCP, FTP/FTPS, Telnet, VNC e RDP",
   "main": "./out/main/index.js",
   "author": "Synapto",
@@ -27,6 +27,7 @@
     "node-pty": "^1.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "serialport": "^13.0.0",
     "ssh2": "^1.17.0",
     "ws": "^8.23.1"
   },

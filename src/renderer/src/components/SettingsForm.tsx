@@ -62,6 +62,8 @@ export default function SettingsForm({
   )
   const th = themeOf(s.theme)
 
+  const [ver, setVer] = useState('')
+  useEffect(() => { window.api.version().then(setVer) }, [])
   return (
     <div className="modal-bg" onMouseDown={onClose}>
       <div className="modal settings" onMouseDown={(e) => e.stopPropagation()}>
@@ -163,12 +165,16 @@ export default function SettingsForm({
               <Row label="Clique direito cola" hint="Com texto selecionado, o clique direito copia">{chk('rightClickPaste')}</Row>
               <Row label="Som de alerta (bell)">{chk('bell')}</Row>
               <Row label="Confirmar ao fechar aba conectada">{chk('confirmClose')}</Row>
+              <Row label="Avisar quando um comando demorado terminar" hint="Notificação do sistema quando o app está em segundo plano e o terminal para de trabalhar">{chk('notifyDone')}</Row>
               <h4>Atalhos</h4>
               <div className="muted small keys">
                 <div><kbd>⌘ T</kbd> Novo terminal local · <kbd>⌘ B</kbd> Fixar/desafixar barra lateral</div>
                 <div><kbd>⌘ ,</kbd> Configurações</div>
                 <div><kbd>⌘ +</kbd> / <kbd>⌘ −</kbd> / <kbd>⌘ 0</kbd> Aumentar, diminuir, restaurar fonte</div>
                 <div><kbd>⌘ W</kbd> Fechar aba · <kbd>⌘ 1…9</kbd> Ir para aba · <kbd>⌃ Tab</kbd> Próxima aba</div>
+                <div><kbd>⌘ K</kbd> Paleta de comandos · <kbd>⌘ F</kbd> Buscar no terminal</div>
+                <div><kbd>⌘ D</kbd> Dividir ao lado · <kbd>⇧⌘ D</kbd> Dividir abaixo · <kbd>⌥⌘ ←→</kbd> Trocar de painel</div>
+                <div><kbd>⇧⌘ I</kbd> Digitar em todos os terminais · <kbd>⇧⌘ S</kbd> Comandos salvos</div>
               </div>
             </>
           )}
@@ -184,7 +190,22 @@ export default function SettingsForm({
                   {['xterm-256color', 'xterm', 'screen-256color', 'tmux-256color', 'vt100', 'linux'].map((x) => <option key={x}>{x}</option>)}
                 </select>
               </Row>
+              <Row label="Reconectar sozinho quando a conexão cair" hint="Desligado, o terminal mostra “Enter para reconectar”">{chk('autoReconnect')}</Row>
               <p className="muted small">Vale para as próximas conexões; as abas abertas mantêm a configuração atual.</p>
+              <h4>Importar e exportar</h4>
+              <Row label="Importar do ~/.ssh/config" hint="Cria uma conexão para cada Host (com usuário, porta, chave e ProxyJump)">
+                <button onClick={async () => { try { const r = await window.api.sshConfig.import(); setMsg(`${r.added} conexões importadas${r.skipped ? `, ${r.skipped} já existiam` : ''}. Reabra a lista para ver.`); window.dispatchEvent(new Event('profiles-changed')) } catch (e) { setMsg(cleanErr(e)) } }}>Importar</button>
+              </Row>
+              <Row label="Exportar conexões" hint="Arquivo .json com conexões, grupos e comandos salvos, sem senhas">
+                <button onClick={async () => { const f = await window.api.data.export(false); if (f) setMsg('Exportado para ' + f) }}>Exportar</button>
+              </Row>
+              <Row label="Exportar com senhas" hint="Cuidado: as senhas ficam legíveis no arquivo">
+                <button onClick={async () => { if (confirm('As senhas vão ficar legíveis no arquivo. Continuar?')) { const f = await window.api.data.export(true); if (f) setMsg('Exportado para ' + f) } }}>Exportar com senhas</button>
+              </Row>
+              <Row label="Importar arquivo de conexões" hint="Arquivo exportado por este app">
+                <button onClick={async () => { try { const r = await window.api.data.import(); if (r) { setMsg(`${r.added} novas, ${r.updated} atualizadas.`); window.dispatchEvent(new Event('profiles-changed')) } } catch (e) { setMsg(cleanErr(e)) } }}>Importar arquivo</button>
+              </Row>
+              {msg && <p className="muted small">{msg}</p>}
             </>
           )}
 
@@ -228,6 +249,17 @@ export default function SettingsForm({
               ))}
             </>
           )}
+        </section>
+        <section className="about">
+          <h4>Sobre</h4>
+          <p><b>Synapto Terminal</b> <span className="muted">versão {ver}</span></p>
+          <p className="muted small">SSH, SFTP, Mosh, Telnet, Serial, FTP, VNC, RDP e terminal local num só lugar.</p>
+          <p className="muted small">Código aberto, licença MIT · © Synapto</p>
+          <div className="row">
+            <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal')}>GitHub</button>
+            <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal/releases')}>Novidades</button>
+            <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal/issues')}>Reportar problema</button>
+          </div>
         </section>
       </div>
     </div>

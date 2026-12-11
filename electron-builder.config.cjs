@@ -6,7 +6,7 @@ module.exports = {
   appId: 'com.synapto.terminal',
   productName: mac ? 'Terminal' : 'Synapto Terminal',
   directories: { buildResources: 'assets', output: 'dist' },
-  asarUnpack: ['node_modules/node-pty/**'],
+  asarUnpack: ['node_modules/node-pty/**', 'node_modules/@serialport/**'],
   files: ['out/**', 'package.json'],
   mac: {
     icon: 'assets/icon.icns',
