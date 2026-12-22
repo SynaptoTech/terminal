@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-09T22:47:00.343Z",
         "reason": "agent: imagens do carrossel ficam em opacity 0 até a aba ser escolhida (crossfade intencional)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/renderer/src/styles.css"
+        ],
+        "createdAt": "2026-12-22T21:29:55.449Z",
+        "reason": "Falso positivo: L138 .adv usa border-left 2px na cor neutra var(--line) como guia de recuo da secao avancada, nao um acento colorido. Linha existe desde 132d77c (2026-12-08), antes desta sessao."
       }
     ]
   }

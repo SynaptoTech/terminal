@@ -452,14 +452,14 @@ export default function App() {
           <div className="tools">
             {activeTab?.kind === 'terminal' && (
               <>
-                <button className="ticon" title="Dividir ao lado (⌘D)" onClick={() => split('row')}><IconSplit dir="row" /></button>
-                <button className="ticon" title="Dividir abaixo (⇧⌘D)" onClick={() => split('col')}><IconSplit dir="col" /></button>
-                <button className={'ticon' + (fp?.logFile ? ' rec' : '')} title={fp?.logFile ? 'Gravando em ' + fp.logFile + ' (clique para parar)' : 'Gravar sessão em arquivo .log'} onClick={toggleLog}><IconRecord on={!!fp?.logFile} /></button>
+                <button className="ticon tip" data-tip="Dividir ao lado (⌘D)" aria-label="Dividir ao lado" onClick={() => split('row')}><IconSplit dir="row" /></button>
+                <button className="ticon tip" data-tip="Dividir abaixo (⇧⌘D)" aria-label="Dividir abaixo" onClick={() => split('col')}><IconSplit dir="col" /></button>
+                <button className={'ticon tip' + (fp?.logFile ? ' rec' : '')} data-tip={fp?.logFile ? 'Gravando em ' + fp.logFile + ' (clique para parar)' : 'Gravar sessão em arquivo .log'} aria-label="Gravar sessão" onClick={toggleLog}><IconRecord on={!!fp?.logFile} /></button>
               </>
             )}
-            <button className={'ticon' + (broadcast ? ' bc' : '')} title={broadcast ? 'Digitando em TODOS os terminais (⇧⌘I para parar)' : 'Digitar em todos os terminais (⇧⌘I)'} onClick={() => setBroadcast(!broadcast)}><IconBroadcast /></button>
+            <button className={'ticon tip' + (broadcast ? ' bc' : '')} data-tip={broadcast ? 'Digitando em TODOS os terminais (⇧⌘I para parar)' : 'Digitar em todos os terminais (⇧⌘I)'} aria-label="Digitar em todos os terminais" onClick={() => setBroadcast(!broadcast)}><IconBroadcast /></button>
             <div className="snipwrap">
-              <button className="ticon" title="Comandos salvos (⇧⌘S)" onClick={() => setSnipMenu(!snipMenu)}><IconSnippet /></button>
+              <button className="ticon tip" data-tip="Comandos salvos (⇧⌘S)" aria-label="Comandos salvos" onClick={() => setSnipMenu(!snipMenu)}><IconSnippet /></button>
               {snipMenu && (
                 <div className="menu right" onMouseLeave={() => setSnipMenu(false)}>
                   {snippets.length === 0 && <div className="muted small nohover">Nenhum comando salvo ainda</div>}

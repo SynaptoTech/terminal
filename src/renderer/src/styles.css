@@ -38,7 +38,7 @@ input:focus, select:focus { outline: 1px solid var(--acc); }
 .empty h2 { color: var(--fg); margin: 0; }
 .err { color: var(--err); padding: 6px 10px; }
 .err.bar { background: #2a1d27; display: flex; justify-content: space-between; align-items: center; }
-.modal-bg { position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal-bg { position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center; z-index: 100; }
 .modal { background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 18px; width: 400px; max-height: 90vh; overflow: auto; }
 .modal h3 { margin: 0 0 12px; }
 .modal label { display: block; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
@@ -304,6 +304,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #8b7cff
 .ticon:hover { color: var(--fg); background: var(--bg3); }
 .ticon.rec { color: #f7768e; }
 .ticon.bc { color: #1a1b26; background: #e0af68; }
+.ticon.tip { position: relative; }
+.ticon.tip:hover::after, .ticon.tip:focus-visible::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; background: var(--bg3); border: 1px solid var(--line); color: var(--fg); padding: 4px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 20px #0008; }
 .snipwrap { position: relative; }
 .menu.right { left: auto; right: 0; max-width: 380px; }
 .menu .msep { border-top: 1px solid #2c2f45; margin-top: 4px; color: #a99cff; }

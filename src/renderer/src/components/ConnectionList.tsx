@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Profile } from '../types'
+import { PROTOCOLS, Profile } from '../types'
 import { PromptDialog } from './Dialog'
 import { IconEdit, IconTrash, IconPlus, ProtoIcon } from './Icons'
 
@@ -132,8 +132,8 @@ export default function ConnectionList({
               >
                 <div className="pinfo" onClick={() => onConnect(p)} title="Clique para conectar · arraste para outro grupo">
                   <div className="pname">{busy === p.id ? <span className="spin" /> : <ProtoIcon p={p.protocol} size={14} />} {p.name}</div>
-                  <div className="phost">
-                    {(p.protocol ?? 'ssh').toUpperCase()} · {p.username ? p.username + '@' : ''}{p.host}:{p.port}
+                  <div className="phost" title={`${(p.protocol ?? 'ssh').toUpperCase()} · ${p.username ? p.username + '@' : ''}${p.host}${p.port ? ':' + p.port : ''}`}>
+                    {(p.protocol ?? 'ssh').toUpperCase()} · {p.username ? p.username + '@' : ''}{p.host}{p.port && p.port !== PROTOCOLS.find((x) => x.id === (p.protocol ?? 'ssh'))?.port ? ':' + p.port : ''}
                   </div>
                 </div>
                 <button title="Editar" onClick={() => onEdit(p)}><IconEdit /></button>
