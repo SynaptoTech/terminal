@@ -1,15 +1,17 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 import { Settings, MONO_FONTS, THEMES, fontInstalled, fontStack, themeOf } from '../settings'
 import { cleanErr } from '../types'
+import { t } from '../i18n'
+import type { UpdateState } from '../../../shared/update'
 
 type Section = 'aparencia' | 'terminal' | 'conexoes' | 'arquivos' | 'remoto' | 'hosts'
 const SECTIONS: [Section, string][] = [
-  ['aparencia', 'Aparência'],
-  ['terminal', 'Terminal'],
-  ['conexoes', 'Conexões SSH'],
-  ['arquivos', 'Arquivos'],
-  ['remoto', 'Desktop remoto'],
-  ['hosts', 'Hosts conhecidos']
+  ['aparencia', t('sec.appearance')],
+  ['terminal', t('sec.terminal')],
+  ['conexoes', t('sec.connections')],
+  ['arquivos', t('sec.files')],
+  ['remoto', t('sec.remote')],
+  ['hosts', t('sec.hosts')]
 ]
 
 const Row = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
@@ -68,7 +70,7 @@ export default function SettingsForm({
     <div className="modal-bg" onMouseDown={onClose}>
       <div className="modal settings" onMouseDown={(e) => e.stopPropagation()}>
         <nav>
-          <h3>Configurações</h3>
+          <h3>{t('settings.title')}</h3>
           {SECTIONS.map(([id, label]) => (
             <div key={id} className={'snav' + (sec === id ? ' on' : '')} onClick={() => setSec(id)}>{label}</div>
           ))}
@@ -78,59 +80,59 @@ export default function SettingsForm({
 
           {sec === 'aparencia' && (
             <>
-              <h4>Fonte do terminal</h4>
-              <Row label="Fonte" hint="Só aparecem as fontes monoespaçadas instaladas">
+              <h4>{t('ap.fontTitle')}</h4>
+              <Row label={t('ap.font')} hint={t('ap.fontHint')}>
                 <select
                   value={fonts.includes(s.fontFamily) ? s.fontFamily : '__custom'}
                   onChange={(e) => e.target.value !== '__custom' ? onChange({ fontFamily: e.target.value }) : onChange({ fontFamily: customFont || s.fontFamily })}
                 >
                   {fonts.map((f) => <option key={f} value={f}>{f}</option>)}
-                  <option value="__custom">Outra…</option>
+                  <option value="__custom">{t('ap.other')}</option>
                 </select>
               </Row>
               {!fonts.includes(s.fontFamily) && (
-                <Row label="Nome da fonte" hint="Exatamente como aparece no Catálogo de Fontes">
+                <Row label={t('ap.customFont')} hint={t('ap.customFontHint')}>
                   <input value={customFont} onChange={(e) => { setCustomFont(e.target.value); if (e.target.value) onChange({ fontFamily: e.target.value }) }} />
                 </Row>
               )}
-              <Row label="Tamanho">
+              <Row label={t('ap.size')}>
                 <div className="range">
                   <input type="range" min={8} max={32} value={s.fontSize} onChange={(e) => onChange({ fontSize: +e.target.value })} />
                   <span>{s.fontSize}px</span>
                 </div>
               </Row>
-              <Row label="Peso">
+              <Row label={t('ap.weight')}>
                 <select value={s.fontWeight} onChange={(e) => onChange({ fontWeight: e.target.value })}>
-                  <option value="300">Leve</option>
-                  <option value="normal">Normal</option>
-                  <option value="500">Médio</option>
-                  <option value="bold">Negrito</option>
+                  <option value="300">{t('weight.light')}</option>
+                  <option value="normal">{t('weight.normal')}</option>
+                  <option value="500">{t('weight.medium')}</option>
+                  <option value="bold">{t('weight.bold')}</option>
                 </select>
               </Row>
-              <Row label="Altura da linha">{num('lineHeight', 1, 2, 0.05)}</Row>
-              <Row label="Espaço entre letras">{num('letterSpacing', -2, 5, 0.5)}</Row>
+              <Row label={t('ap.lineHeight')}>{num('lineHeight', 1, 2, 0.05)}</Row>
+              <Row label={t('ap.letterSpacing')}>{num('letterSpacing', -2, 5, 0.5)}</Row>
 
-              <h4>Cores e cursor</h4>
+              <h4>{t('ap.colorsCursor')}</h4>
               <div className="themes">
-                {Object.entries(THEMES).map(([id, { label, t }]) => (
-                  <div key={id} className={'theme' + (s.theme === id ? ' on' : '')} onClick={() => onChange({ theme: id })} style={{ background: t.background, color: t.foreground }}>
+                {Object.entries(THEMES).map(([id, { label, t: palette }]) => (
+                  <div key={id} className={'theme' + (s.theme === id ? ' on' : '')} onClick={() => onChange({ theme: id })} style={{ background: palette.background, color: palette.foreground }}>
                     <div className="tname">{label}</div>
                     <div className="tdots">
-                      {[t.red, t.green, t.yellow, t.blue, t.magenta, t.cyan].map((c, i) => <span key={i} style={{ background: c }} />)}
+                      {[palette.red, palette.green, palette.yellow, palette.blue, palette.magenta, palette.cyan].map((c, i) => <span key={i} style={{ background: c }} />)}
                     </div>
                   </div>
                 ))}
               </div>
-              <Row label="Estilo do cursor">
+              <Row label={t('ap.cursorStyle')}>
                 <select value={s.cursorStyle} onChange={(e) => onChange({ cursorStyle: e.target.value as Settings['cursorStyle'] })}>
-                  <option value="block">Bloco █</option>
-                  <option value="bar">Barra │</option>
-                  <option value="underline">Sublinhado _</option>
+                  <option value="block">{t('cursor.block')}</option>
+                  <option value="bar">{t('cursor.bar')}</option>
+                  <option value="underline">{t('cursor.underline')}</option>
                 </select>
               </Row>
-              <Row label="Cursor piscando">{chk('cursorBlink')}</Row>
+              <Row label={t('ap.cursorBlink')}>{chk('cursorBlink')}</Row>
 
-              <h4>Prévia</h4>
+              <h4>{t('ap.preview')}</h4>
               <pre
                 className="preview"
                 style={{ background: th.background, color: th.foreground, fontFamily: fontStack(s.fontFamily), fontSize: s.fontSize, fontWeight: s.fontWeight as never, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing }}
@@ -140,8 +142,8 @@ export default function SettingsForm({
                 <span style={{ color: th.red }}>error</span>: conexão recusada {'  '}<span style={{ color: th.magenta }}>0O1lI {'{}'} =&gt; !=</span>
               </pre>
 
-              <h4>Interface</h4>
-              <Row label="Tamanho da interface" hint="Zoom de toda a janela (barra lateral, abas, menus)">
+              <h4>{t('ap.interface')}</h4>
+              <Row label={t('ap.uiSize')} hint={t('ap.uiSizeHint')}>
                 <div className="range">
                   <input type="range" min={0.8} max={1.5} step={0.05} value={s.uiZoom} onChange={(e) => onChange({ uiZoom: +e.target.value })} />
                   <span>{Math.round(s.uiZoom * 100)}%</span>
@@ -152,29 +154,29 @@ export default function SettingsForm({
 
           {sec === 'terminal' && (
             <>
-              <h4>Terminal local</h4>
-              <Row label="Shell padrão" hint="Usado no botão de terminal local e no atalho ⌘T">
+              <h4>{t('tm.localShell')}</h4>
+              <Row label={t('tm.defaultShell')} hint={t('tm.defaultShellHint')}>
                 <select value={s.localShell} onChange={(e) => onChange({ localShell: e.target.value })}>
-                  <option value="">Padrão do sistema{shells[0] ? ` (${shells[0].name.replace(/ \(.*\)$/, '')})` : ''}</option>
+                  <option value="">{t('tm.systemDefault')}{shells[0] ? ` (${shells[0].name.replace(/ \(.*\)$/, '')})` : ''}</option>
                   {shells.map((x) => <option key={x.id} value={x.id}>{x.name} — {x.path}</option>)}
                 </select>
               </Row>
-              <h4>Comportamento</h4>
-              <Row label="Linhas de histórico" hint="Quantas linhas ficam guardadas para rolar para cima">{num('scrollback', 500, 200000, 500)}</Row>
-              <Row label="Copiar ao selecionar">{chk('copyOnSelect')}</Row>
-              <Row label="Clique direito cola" hint="Com texto selecionado, o clique direito copia">{chk('rightClickPaste')}</Row>
-              <Row label="Som de alerta (bell)">{chk('bell')}</Row>
-              <Row label="Confirmar ao fechar aba conectada">{chk('confirmClose')}</Row>
-              <Row label="Avisar quando um comando demorado terminar" hint="Notificação do sistema quando o app está em segundo plano e o terminal para de trabalhar">{chk('notifyDone')}</Row>
-              <h4>Atalhos</h4>
+              <h4>{t('tm.behavior')}</h4>
+              <Row label={t('tm.scrollback')} hint={t('tm.scrollbackHint')}>{num('scrollback', 500, 200000, 500)}</Row>
+              <Row label={t('tm.copySelect')}>{chk('copyOnSelect')}</Row>
+              <Row label={t('tm.rightPaste')} hint={t('tm.rightPasteHint')}>{chk('rightClickPaste')}</Row>
+              <Row label={t('tm.bell')}>{chk('bell')}</Row>
+              <Row label={t('tm.confirmClose')}>{chk('confirmClose')}</Row>
+              <Row label={t('tm.notifyDone')} hint={t('tm.notifyDoneHint')}>{chk('notifyDone')}</Row>
+              <h4>{t('tm.shortcuts')}</h4>
               <div className="muted small keys">
-                <div><kbd>⌘ T</kbd> Novo terminal local · <kbd>⌘ B</kbd> Fixar/desafixar barra lateral</div>
-                <div><kbd>⌘ ,</kbd> Configurações</div>
-                <div><kbd>⌘ +</kbd> / <kbd>⌘ −</kbd> / <kbd>⌘ 0</kbd> Aumentar, diminuir, restaurar fonte</div>
-                <div><kbd>⌘ W</kbd> Fechar aba · <kbd>⌘ 1…9</kbd> Ir para aba · <kbd>⌃ Tab</kbd> Próxima aba</div>
-                <div><kbd>⌘ K</kbd> Paleta de comandos · <kbd>⌘ F</kbd> Buscar no terminal</div>
-                <div><kbd>⌘ D</kbd> Dividir ao lado · <kbd>⇧⌘ D</kbd> Dividir abaixo · <kbd>⌥⌘ ←→</kbd> Trocar de painel</div>
-                <div><kbd>⇧⌘ I</kbd> Digitar em todos os terminais · <kbd>⇧⌘ S</kbd> Comandos salvos</div>
+                <div><kbd>⌘ T</kbd> {t('kb.newLocal')} · <kbd>⌘ B</kbd> {t('kb.sidebar')}</div>
+                <div><kbd>⌘ ,</kbd> {t('settings.title')}</div>
+                <div><kbd>⌘ +</kbd> / <kbd>⌘ −</kbd> / <kbd>⌘ 0</kbd> {t('kb.font')}</div>
+                <div><kbd>⌘ W</kbd> {t('kb.close')} · <kbd>⌘ 1…9</kbd> {t('kb.goTab')} · <kbd>⌃ Tab</kbd> {t('kb.nextTab')}</div>
+                <div><kbd>⌘ K</kbd> {t('kb.palette')} · <kbd>⌘ F</kbd> {t('kb.find')}</div>
+                <div><kbd>⌘ D</kbd> {t('kb.splitRight')} · <kbd>⇧⌘ D</kbd> {t('kb.splitDown')} · <kbd>⌥⌘ ←→</kbd> {t('kb.switchPane')}</div>
+                <div><kbd>⇧⌘ I</kbd> {t('kb.broadcast')} · <kbd>⇧⌘ S</kbd> {t('kb.snippets')}</div>
               </div>
             </>
           )}
@@ -182,28 +184,39 @@ export default function SettingsForm({
           {sec === 'conexoes' && (
             <>
               <h4>SSH</h4>
-              <Row label="Keepalive (segundos)" hint="Envia um sinal periódico para a conexão não cair por inatividade. 0 desliga.">{num('keepaliveInterval', 0, 600)}</Row>
-              <Row label="Keepalives sem resposta até desconectar">{num('keepaliveCountMax', 1, 30)}</Row>
-              <Row label="Tempo limite para conectar (segundos)">{num('readyTimeout', 5, 120)}</Row>
-              <Row label="Tipo de terminal (TERM)">
+              <Row label={t('cx.keepalive')} hint={t('cx.keepaliveHint')}>{num('keepaliveInterval', 0, 600)}</Row>
+              <Row label={t('cx.keepaliveMax')}>{num('keepaliveCountMax', 1, 30)}</Row>
+              <Row label={t('cx.timeout')}>{num('readyTimeout', 5, 120)}</Row>
+              <Row label={t('cx.term')}>
                 <select value={s.termType} onChange={(e) => onChange({ termType: e.target.value })}>
                   {['xterm-256color', 'xterm', 'screen-256color', 'tmux-256color', 'vt100', 'linux'].map((x) => <option key={x}>{x}</option>)}
                 </select>
               </Row>
-              <Row label="Reconectar sozinho quando a conexão cair" hint="Desligado, o terminal mostra “Enter para reconectar”">{chk('autoReconnect')}</Row>
-              <p className="muted small">Vale para as próximas conexões; as abas abertas mantêm a configuração atual.</p>
-              <h4>Importar e exportar</h4>
-              <Row label="Importar do ~/.ssh/config" hint="Cria uma conexão para cada Host (com usuário, porta, chave e ProxyJump)">
-                <button onClick={async () => { try { const r = await window.api.sshConfig.import(); setMsg(`${r.added} conexões importadas${r.skipped ? `, ${r.skipped} já existiam` : ''}. Reabra a lista para ver.`); window.dispatchEvent(new Event('profiles-changed')) } catch (e) { setMsg(cleanErr(e)) } }}>Importar</button>
+              <Row label={t('cx.autoReconnect')} hint={t('cx.autoReconnectHint')}>{chk('autoReconnect')}</Row>
+              <p className="muted small">{t('cx.appliesNext')}</p>
+              <h4>{t('cx.importExport')}</h4>
+              <Row label={t('cx.importSsh')} hint={t('cx.importSshHint')}>
+                <button onClick={async () => {
+                  try {
+                    const r = await window.api.sshConfig.import()
+                    setMsg(t('cx.imported', { added: r.added, extra: r.skipped ? t('cx.skipped', { n: r.skipped }) : '' }))
+                    window.dispatchEvent(new Event('profiles-changed'))
+                  } catch (e) { setMsg(cleanErr(e)) }
+                }}>{t('btn.import')}</button>
               </Row>
-              <Row label="Exportar conexões" hint="Arquivo .json com conexões, grupos e comandos salvos, sem senhas">
-                <button onClick={async () => { const f = await window.api.data.export(false); if (f) setMsg('Exportado para ' + f) }}>Exportar</button>
+              <Row label={t('cx.exportConn')} hint={t('cx.exportConnHint')}>
+                <button onClick={async () => { const f = await window.api.data.export(false); if (f) setMsg(t('cx.exported', { path: f })) }}>{t('btn.export')}</button>
               </Row>
-              <Row label="Exportar com senhas" hint="Cuidado: as senhas ficam legíveis no arquivo">
-                <button onClick={async () => { if (confirm('As senhas vão ficar legíveis no arquivo. Continuar?')) { const f = await window.api.data.export(true); if (f) setMsg('Exportado para ' + f) } }}>Exportar com senhas</button>
+              <Row label={t('cx.exportPw')} hint={t('cx.exportPwHint')}>
+                <button onClick={async () => { if (confirm(t('cx.exportPwConfirm'))) { const f = await window.api.data.export(true); if (f) setMsg(t('cx.exported', { path: f })) } }}>{t('btn.exportPw')}</button>
               </Row>
-              <Row label="Importar arquivo de conexões" hint="Arquivo exportado por este app">
-                <button onClick={async () => { try { const r = await window.api.data.import(); if (r) { setMsg(`${r.added} novas, ${r.updated} atualizadas.`); window.dispatchEvent(new Event('profiles-changed')) } } catch (e) { setMsg(cleanErr(e)) } }}>Importar arquivo</button>
+              <Row label={t('cx.importFile')} hint={t('cx.importFileHint')}>
+                <button onClick={async () => {
+                  try {
+                    const r = await window.api.data.import()
+                    if (r) { setMsg(t('cx.importedResult', { added: r.added, updated: r.updated })); window.dispatchEvent(new Event('profiles-changed')) }
+                  } catch (e) { setMsg(cleanErr(e)) }
+                }}>{t('btn.importFile')}</button>
               </Row>
               {msg && <p className="muted small">{msg}</p>}
             </>
@@ -211,23 +224,23 @@ export default function SettingsForm({
 
           {sec === 'arquivos' && (
             <>
-              <h4>Painéis de arquivos</h4>
-              <Row label="Mostrar arquivos ocultos" hint="Arquivos que começam com ponto">{chk('showHidden')}</Row>
-              <Row label="Confirmar antes de excluir">{chk('confirmDelete')}</Row>
+              <h4>{t('fl.title')}</h4>
+              <Row label={t('fl.hidden')} hint={t('fl.hiddenHint')}>{chk('showHidden')}</Row>
+              <Row label={t('fl.confirmDelete')}>{chk('confirmDelete')}</Row>
             </>
           )}
 
           {sec === 'remoto' && (
             <>
               <h4>RDP (guacd)</h4>
-              <p className="muted small">O RDP usa o guacd (Apache Guacamole). Por padrão roda no Docker local; informe outro servidor se já tiver um.</p>
-              <Row label="Host do guacd"><input value={s.guacdHost} onChange={(e) => onChange({ guacdHost: e.target.value })} /></Row>
-              <Row label="Porta">{num('guacdPort', 1, 65535)}</Row>
-              <Row label="Docker">
+              <p className="muted small">{t('rd.hint')}</p>
+              <Row label={t('rd.host')}><input value={s.guacdHost} onChange={(e) => onChange({ guacdHost: e.target.value })} /></Row>
+              <Row label={t('rd.port')}>{num('guacdPort', 1, 65535)}</Row>
+              <Row label={t('rd.docker')}>
                 <button onClick={async () => {
-                  setMsg('Iniciando…')
-                  try { await window.api.rdp.startGuacd(); setMsg('guacd rodando.') } catch (e) { setMsg(cleanErr(e)) }
-                }}>Iniciar guacd</button>
+                  setMsg(t('rd.starting'))
+                  try { await window.api.rdp.startGuacd(); setMsg(t('rd.running')) } catch (e) { setMsg(cleanErr(e)) }
+                }}>{t('rd.start')}</button>
               </Row>
               {msg && <p className="muted small">{msg}</p>}
             </>
@@ -235,33 +248,73 @@ export default function SettingsForm({
 
           {sec === 'hosts' && (
             <>
-              <h4>Hosts conhecidos</h4>
-              <p className="muted small">Impressões digitais gravadas na primeira conexão. Se um servidor foi reinstalado e o app bloquear a conexão, remova-o daqui.</p>
-              {hosts.length === 0 && <p className="muted">Nenhum host gravado ainda.</p>}
+              <h4>{t('sec.hosts')}</h4>
+              <p className="muted small">{t('ho.hint')}</p>
+              {hosts.length === 0 && <p className="muted">{t('ho.none')}</p>}
               {hosts.map((h) => (
                 <div key={h.host} className="srow">
                   <div>
                     <div>{h.host}</div>
                     <div className="muted small mono">SHA256:{h.fingerprint}</div>
                   </div>
-                  <button onClick={async () => { await window.api.hosts.forget(h.host); setHosts(await window.api.hosts.list()) }}>Remover</button>
+                  <button onClick={async () => { await window.api.hosts.forget(h.host); setHosts(await window.api.hosts.list()) }}>{t('ho.remove')}</button>
                 </div>
               ))}
             </>
           )}
         </section>
         <section className="about">
-          <h4>Sobre</h4>
-          <p><b>Synapto Terminal</b> <span className="muted">versão {ver}</span></p>
-          <p className="muted small">SSH, SFTP, Mosh, Telnet, Serial, FTP, VNC, RDP e terminal local num só lugar.</p>
-          <p className="muted small">Código aberto, licença MIT · © Synapto</p>
+          <h4>{t('about.title')}</h4>
+          <p><b>Synapto Terminal</b> <span className="muted">{t('about.version', { v: ver })}</span></p>
+          <p className="muted small">{t('about.desc')}</p>
+          <p className="muted small">{t('about.license')}</p>
+          <UpdateBox autoUpdate={s.autoUpdate} onAutoChange={(v) => onChange({ autoUpdate: v })} />
           <div className="row">
             <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal')}>GitHub</button>
-            <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal/releases')}>Novidades</button>
-            <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal/issues')}>Reportar problema</button>
+            <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal/releases')}>{t('menu.news')}</button>
+            <button onClick={() => window.api.openUrl('https://github.com/SynaptoTech/terminal/issues')}>{t('menu.report')}</button>
           </div>
         </section>
       </div>
+    </div>
+  )
+}
+
+/** Atualizações no Sobre: mostra o estado, baixa e reinicia para instalar (mesmo esquema do Orla). */
+function UpdateBox({ autoUpdate, onAutoChange }: { autoUpdate: boolean; onAutoChange: (v: boolean) => void }) {
+  const [upd, setUpd] = useState<UpdateState>({ state: 'idle' })
+  useEffect(() => {
+    window.api.update.get().then(setUpd)
+    return window.api.update.onState(setUpd)
+  }, [])
+
+  const busy = upd.state === 'checking' || upd.state === 'downloading'
+  let text = t('upd.idle')
+  if (upd.state === 'checking') text = t('upd.checking')
+  if (upd.state === 'current') text = t('upd.current')
+  if (upd.state === 'available') text = t('upd.available', { v: upd.version })
+  if (upd.state === 'downloading') text = t('upd.downloading', { p: upd.progress })
+  if (upd.state === 'ready') text = t('upd.ready', { v: upd.version })
+  if (upd.state === 'failed') text = t(upd.error === 'network' ? 'upd.errNetwork' : upd.error === 'download' ? 'upd.errDownload' : 'upd.errNotInstalled')
+
+  return (
+    <div className="update-box">
+      <div className="row"><b>{t('upd.title')}</b></div>
+      <p className={'small ' + (upd.state === 'failed' ? '' : 'muted')}>{text}</p>
+      {upd.state === 'available' && !upd.canInstall && <p className="muted small">{t('upd.noAsset')}</p>}
+      <div className="row">
+        {upd.state === 'available' && upd.canInstall && <button className="primary" onClick={() => window.api.update.download()}>{t('upd.install')}</button>}
+        {upd.state === 'available' && !upd.canInstall && <button onClick={() => window.api.openUrl(upd.pageUrl)}>{t('upd.openPage')}</button>}
+        {upd.state === 'ready' && <button className="primary" onClick={() => window.api.update.restart()}>{t('upd.restart')}</button>}
+        {(upd.state === 'idle' || upd.state === 'current' || upd.state === 'failed') && (
+          <button onClick={() => window.api.update.check()}>{t('btn.check')}</button>
+        )}
+        {busy && <span className="spin" />}
+      </div>
+      <label className="small row">
+        <input type="checkbox" className="switch" checked={autoUpdate} onChange={(e) => onAutoChange(e.target.checked)} />
+        <span>{t('upd.auto')} <span className="muted">— {t('upd.autoHint')}</span></span>
+      </label>
     </div>
   )
 }

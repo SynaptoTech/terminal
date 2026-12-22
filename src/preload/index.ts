@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { UpdateState } from '../shared/update'
 
 const inv = (ch: string, ...a: unknown[]): Promise<any> => ipcRenderer.invoke(ch, ...a)
 const on = (ch: string, fn: (...a: any[]) => void): (() => void) => {
@@ -95,6 +96,17 @@ const api = {
   deps: () => inv('deps:check') as Promise<{ brew: boolean; mosh: boolean; xquartz: boolean }>,
   version: () => ipcRenderer.invoke('app:version') as Promise<string>,
   openUrl: (url: string) => ipcRenderer.invoke('open:url', url),
+  // idioma do sistema: pt, en ou es (outros viram en)
+  lang: ipcRenderer.sendSync('app:locale') as 'pt' | 'en' | 'es',
+  // ações vindas do menu nativo (configurações, atualizações, novo terminal local)
+  onMenu: (fn: (action: 'settings' | 'updates' | 'new-local') => void) => on('menu:action', fn),
+  update: {
+    get: (): Promise<UpdateState> => inv('update:get'),
+    check: (): Promise<UpdateState> => inv('update:check'),
+    download: (): Promise<UpdateState> => inv('update:download'),
+    restart: (): Promise<boolean> => inv('update:restart'),
+    onState: (fn: (s: UpdateState) => void) => on('update:state', fn)
+  },
   platform: process.platform
 }
 

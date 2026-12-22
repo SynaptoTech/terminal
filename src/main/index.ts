@@ -16,6 +16,9 @@ import { importSshConfig } from './sshconfig'
 import * as term from './term'
 import * as localfs from './localfs'
 import { getFs, dropFs, dropAll, Mode } from './remotefs'
+import * as update from './update'
+import { buildMenu } from './menu'
+import { langFromLocale } from '../shared/i18n'
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -206,13 +209,21 @@ if (!app.commandLine.hasSwitch("user-data-dir")) app.setPath("userData", join(ap
 app.setAboutPanelOptions({ applicationName: "Synapto Terminal", applicationVersion: app.getVersion(), copyright: "© Synapto · MIT", website: "https://github.com/SynaptoTech/terminal" })
 ipcMain.handle("app:version", () => app.getVersion())
 ipcMain.handle("open:url", (_e, url: string) => { if (/^https?:\/\//i.test(url)) return shell.openExternal(url) })
+// idioma da interface, lido de forma síncrona pelo preload (sem piscar em outro idioma)
+ipcMain.on("app:locale", (e) => { e.returnValue = langFromLocale(app.getLocale()) })
+ipcMain.handle("update:get", () => update.getState())
+ipcMain.handle("update:check", () => update.check())
+ipcMain.handle("update:download", () => update.download())
+ipcMain.handle("update:restart", () => update.restart())
 
 app.whenReady().then(() => {
   // em modo dev o Dock mostraria o ícone do Electron
   if (process.platform === 'darwin' && !app.isPackaged)
     app.dock?.setIcon(nativeImage.createFromPath(join(__dirname, '../../assets/icon.png')))
+  buildMenu()
   register()
   createWindow()
+  update.startAutoCheck()
   app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())
 })
 app.on('before-quit', () => {

@@ -349,6 +349,16 @@ export default function App() {
     window.addEventListener('keydown', h, true)
     return () => window.removeEventListener('keydown', h, true)
   }, [])
+  // ações do menu nativo (Configurações, Verificar atualizações, Novo terminal local)
+  const menuRef = useRef<(a: 'settings' | 'updates' | 'new-local') => void>(() => undefined)
+  menuRef.current = (a) => {
+    if (a === 'settings' || a === 'updates') {
+      setSettings(true)
+      if (a === 'updates') void window.api.update.check()
+    }
+    if (a === 'new-local') void openLocal()
+  }
+  useEffect(() => window.api.onMenu((a) => menuRef.current(a)), [])
 
 
   const paletteItems: PaletteItem[] = [

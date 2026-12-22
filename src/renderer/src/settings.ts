@@ -26,6 +26,7 @@ export interface Settings {
   guacdPort: number
   notifyDone: boolean
   autoReconnect: boolean
+  autoUpdate: boolean
 }
 
 export const MONO_FONTS = [

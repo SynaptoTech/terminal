@@ -70,6 +70,8 @@ export interface Settings {
   // avisos
   notifyDone: boolean
   autoReconnect: boolean
+  // atualizações
+  autoUpdate: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -97,7 +99,8 @@ export const DEFAULT_SETTINGS: Settings = {
   guacdHost: '127.0.0.1',
   guacdPort: 4822,
   notifyDone: true,
-  autoReconnect: false
+  autoReconnect: false,
+  autoUpdate: true
 }
 
 type StoredProfile = Omit<Profile, 'password' | 'passphrase'> & { pw?: string; pp?: string }
